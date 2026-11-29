@@ -61,33 +61,66 @@ function mip(gl, tex) {
   gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
 }
 
-// Atlases download together. The one holding the threads nearest the opening view is fetched
-// first and drawn as soon as it arrives; the rest fill in behind it.
-export async function streamTextures(gl, tex, photos, atlases, onProgress) {
+// Priority atlas downloads alone at high priority so first visible photos appear as soon as
+// it decodes; remaining atlases stream in the background at low priority once the first arrives.
+export async function streamTextures(gl, tex, photos, atlases, onProgress, preferredOrder = null) {
   const groups = new Map();
   photos.forEach((p, i) => {
     if (p.atlas == null || !atlases?.[p.atlas]) return;
     if (!groups.has(p.atlas)) groups.set(p.atlas, []);
     groups.get(p.atlas).push(i);
   });
-  const order = [...groups.keys()].sort((a, b) => a - b);
+  const keys = [...groups.keys()].sort((a, b) => a - b);
+  let order = keys;
+  if (Array.isArray(preferredOrder) && preferredOrder.length) {
+    const seen = new Set();
+    const ranked = [];
+    for (const id of preferredOrder) {
+      if (groups.has(id) && !seen.has(id)) { seen.add(id); ranked.push(id); }
+    }
+    for (const id of keys) {
+      if (!seen.has(id)) ranked.push(id);
+    }
+    order = ranked;
+  }
   let done = 0;
   const total = Math.max(photos.length, 1);
   const report = () => onProgress(done / total);
   let sinceMip = 0;
+  let firstMipDone = false;
   const note = async () => {
-    if (++sinceMip < 8) return;
-    mip(gl, tex); sinceMip = 0;
+    const stride = firstMipDone ? 8 : 4;
+    if (++sinceMip < stride) return;
+    mip(gl, tex); sinceMip = 0; firstMipDone = true;
     await new Promise(resolve => setTimeout(resolve, 0));
   };
 
-  const blobs = order.map((id, n) => fetchBlob(atlases[id].src, n === 0 ? 'high' : 'low'));
+  if (!order.length) {
+    report();
+    return;
+  }
+
+  // Fetch the opening-view priority atlas first without competing for bandwidth.
+  const blobs = new Array(order.length);
+  blobs[0] = fetchBlob(atlases[order[0]].src, 'high');
+  let restStarted = false;
+  const startRestFetches = () => {
+    if (restStarted) return;
+    restStarted = true;
+    for (let k = 1; k < order.length; k++) {
+      blobs[k] = fetchBlob(atlases[order[k]].src, 'low');
+    }
+  };
+
   for (let n = 0; n < order.length; n++) {
     const id = order[n];
     const mark = done;
     let decoded = null;
     try {
-      decoded = await decodeBlob(await blobs[n]);
+      const blob = await blobs[n];
+      // Once the priority atlas bytes are in hand, begin streaming remaining atlases in background.
+      if (n === 0) startRestFetches();
+      decoded = await decodeBlob(blob);
       for (const i of groups.get(id)) {
         const img = await layerOf(decoded.image, photos[i].frame);
         upload(gl, tex, i, img);
@@ -95,6 +128,7 @@ export async function streamTextures(gl, tex, photos, atlases, onProgress) {
         await note();
       }
     } catch (err) {
+      if (n === 0) startRestFetches();
       console.warn(err);
       done += groups.get(id).length - (done - mark);
       report();

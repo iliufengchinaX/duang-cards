@@ -694,7 +694,7 @@
     if (sleeping) { running = false; return; }
     var paused = root.classList.contains('paused-scene');
     var mov = moving(), tweening = !!tw;
-    var active3d = !!(castle3d && castle3d.isLoaded() && inView && !document.hidden);
+    var active3d = !!(castle3d && (castle3d.hasContent ? castle3d.hasContent() : castle3d.isLoaded()) && inView && !document.hidden);
     if (!mov && !tweening && !active3d && !dirty) { running = false; return; }
     if (!active3d && lastDraw && now - lastDraw < 1000 / FPS - 3) { requestAnimationFrame(loop); return; }
     var dt = Math.min(0.05, Math.max(0.001, (now - prevT) / 1000));

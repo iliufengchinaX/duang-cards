@@ -1,0 +1,1632 @@
+{
+  "summary": {
+    "available_ok": 51,
+    "derived_ok": 24,
+    "gap": 1,
+    "failures": [],
+    "spots": [
+      {
+        "rel": "default/yunmu-a_FV1.mp3",
+        "size": 18294,
+        "lufs": -18.3
+      },
+      {
+        "rel": "default/yunmu-a_MV2.mp3",
+        "size": 16529,
+        "lufs": -18.3
+      },
+      {
+        "rel": "derived/shengmu-b_FV1.mp3",
+        "size": 7640,
+        "lufs": -70.0
+      },
+      {
+        "rel": "derived/yunmu-ong_FV1.mp3",
+        "size": 17671,
+        "lufs": -17.2
+      }
+    ],
+    "ong": {
+      "FV1": {
+        "onset": 0.00598639455782313,
+        "cut": 0.039909297052154194,
+        "peak": 0.5198426693396798,
+        "dur": 0.8108616780045351,
+        "src_lufs": -9.5,
+        "gain_db": -8.5,
+        "out_lufs": -21.3,
+        "out_vol": [
+          -20.2,
+          -8.9
+        ],
+        "out_size": 20145,
+        "out_vol_cutwav": [
+          -20.0,
+          -8.6
+        ],
+        "ffmpeg_exit": 0
+      },
+      "MV2": {
+        "onset": 0.0,
+        "cut": 0.03192743764172336,
+        "peak": 0.6186179071200522,
+        "dur": 0.5496371882086167,
+        "src_lufs": -9.1,
+        "gain_db": -8.9,
+        "out_lufs": -21.9,
+        "out_vol": [
+          -20.9,
+          -9.2
+        ],
+        "out_size": 13991,
+        "out_vol_cutwav": [
+          -20.6,
+          -9.0
+        ],
+        "ffmpeg_exit": 0
+      }
+    },
+    "target_lufs": -18.0,
+    "ong_note": "Recut via wav intermediate after first ffmpeg 234 on mp3 filterchain. FV1 cut 39.9 ms, MV2 cut 31.9 ms (after d burst). Needs human listen."
+  },
+  "items": [
+    {
+      "id": "yunmu-a",
+      "symbol": "a",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-a_FV1.mp3",
+        "MV2": "default/yunmu-a_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.4,
+          "gain_db": -13.6
+        },
+        "MV2": {
+          "src_lufs": -8.0,
+          "gain_db": -10.0
+        }
+      }
+    },
+    {
+      "id": "yunmu-o",
+      "symbol": "o",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-o_FV1.mp3",
+        "MV2": "default/yunmu-o_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -6.9,
+          "gain_db": -11.1
+        },
+        "MV2": {
+          "src_lufs": -9.8,
+          "gain_db": -8.2
+        }
+      }
+    },
+    {
+      "id": "yunmu-e",
+      "symbol": "e",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-e_FV1.mp3",
+        "MV2": "default/yunmu-e_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.3,
+          "gain_db": -12.7
+        },
+        "MV2": {
+          "src_lufs": -6.9,
+          "gain_db": -11.1
+        }
+      }
+    },
+    {
+      "id": "yunmu-i",
+      "symbol": "i",
+      "status": "available",
+      "method": "use_yi_wu_yu",
+      "files": {
+        "FV1": "default/yunmu-i_FV1.mp3",
+        "MV2": "default/yunmu-i_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -3.9,
+          "gain_db": -14.1
+        },
+        "MV2": {
+          "src_lufs": -6.1,
+          "gain_db": -11.9
+        }
+      }
+    },
+    {
+      "id": "yunmu-u",
+      "symbol": "u",
+      "status": "available",
+      "method": "use_yi_wu_yu",
+      "files": {
+        "FV1": "default/yunmu-u_FV1.mp3",
+        "MV2": "default/yunmu-u_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -3.5,
+          "gain_db": -14.5
+        },
+        "MV2": {
+          "src_lufs": -4.3,
+          "gain_db": -13.7
+        }
+      }
+    },
+    {
+      "id": "yunmu-ü",
+      "symbol": "ü",
+      "status": "available",
+      "method": "use_yi_wu_yu",
+      "files": {
+        "FV1": "default/yunmu-ü_FV1.mp3",
+        "MV2": "default/yunmu-ü_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -2.8,
+          "gain_db": -15.2
+        },
+        "MV2": {
+          "src_lufs": -6.0,
+          "gain_db": -12.0
+        }
+      }
+    },
+    {
+      "id": "shengmu-y",
+      "symbol": "y",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-y_FV1.mp3",
+        "MV2": "derived/shengmu-y_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -3.9,
+          "gain_db": -14.1,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -6.1,
+          "gain_db": -11.9,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-w",
+      "symbol": "w",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-w_FV1.mp3",
+        "MV2": "derived/shengmu-w_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -3.5,
+          "gain_db": -14.5,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -4.3,
+          "gain_db": -13.7,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "zhengti-yi",
+      "symbol": "yi",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/zhengti-yi_FV1.mp3",
+        "MV2": "default/zhengti-yi_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -3.9,
+          "gain_db": -14.1
+        },
+        "MV2": {
+          "src_lufs": -6.1,
+          "gain_db": -11.9
+        }
+      }
+    },
+    {
+      "id": "zhengti-wu",
+      "symbol": "wu",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/zhengti-wu_FV1.mp3",
+        "MV2": "default/zhengti-wu_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -3.5,
+          "gain_db": -14.5
+        },
+        "MV2": {
+          "src_lufs": -4.3,
+          "gain_db": -13.7
+        }
+      }
+    },
+    {
+      "id": "zhengti-yu",
+      "symbol": "yu",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/zhengti-yu_FV1.mp3",
+        "MV2": "default/zhengti-yu_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -2.8,
+          "gain_db": -15.2
+        },
+        "MV2": {
+          "src_lufs": -6.0,
+          "gain_db": -12.0
+        }
+      }
+    },
+    {
+      "id": "shengmu-b",
+      "symbol": "b",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-b_FV1.mp3",
+        "MV2": "derived/shengmu-b_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.4,
+          "gain_db": -13.6,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -7.8,
+          "gain_db": -10.2,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-p",
+      "symbol": "p",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-p_FV1.mp3",
+        "MV2": "derived/shengmu-p_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.5,
+          "gain_db": -12.5,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -9.9,
+          "gain_db": -8.1,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-m",
+      "symbol": "m",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-m_FV1.mp3",
+        "MV2": "derived/shengmu-m_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.0,
+          "gain_db": -14.0,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -7.0,
+          "gain_db": -11.0,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-f",
+      "symbol": "f",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-f_FV1.mp3",
+        "MV2": "derived/shengmu-f_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.8,
+          "gain_db": -13.2,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -9.6,
+          "gain_db": -8.4,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-d",
+      "symbol": "d",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-d_FV1.mp3",
+        "MV2": "derived/shengmu-d_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.6,
+          "gain_db": -12.4,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -7.2,
+          "gain_db": -10.8,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-t",
+      "symbol": "t",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-t_FV1.mp3",
+        "MV2": "derived/shengmu-t_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.7,
+          "gain_db": -12.3,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -4.5,
+          "gain_db": -13.5,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-n",
+      "symbol": "n",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-n_FV1.mp3",
+        "MV2": "derived/shengmu-n_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.1,
+          "gain_db": -12.9,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -4.8,
+          "gain_db": -13.2,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-l",
+      "symbol": "l",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-l_FV1.mp3",
+        "MV2": "derived/shengmu-l_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.8,
+          "gain_db": -12.2,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -6.2,
+          "gain_db": -11.8,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-g",
+      "symbol": "g",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-g_FV1.mp3",
+        "MV2": "derived/shengmu-g_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.5,
+          "gain_db": -12.5,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -5.4,
+          "gain_db": -12.6,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-k",
+      "symbol": "k",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-k_FV1.mp3",
+        "MV2": "derived/shengmu-k_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.8,
+          "gain_db": -12.2,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -5.0,
+          "gain_db": -13.0,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-h",
+      "symbol": "h",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-h_FV1.mp3",
+        "MV2": "derived/shengmu-h_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.9,
+          "gain_db": -12.1,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -6.4,
+          "gain_db": -11.6,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-j",
+      "symbol": "j",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-j_FV1.mp3",
+        "MV2": "derived/shengmu-j_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.5,
+          "gain_db": -13.5,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -6.6,
+          "gain_db": -11.4,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-q",
+      "symbol": "q",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-q_FV1.mp3",
+        "MV2": "derived/shengmu-q_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.5,
+          "gain_db": -13.5,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -5.5,
+          "gain_db": -12.5,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-x",
+      "symbol": "x",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-x_FV1.mp3",
+        "MV2": "derived/shengmu-x_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.4,
+          "gain_db": -13.6,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -5.2,
+          "gain_db": -12.8,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-z",
+      "symbol": "z",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-z_FV1.mp3",
+        "MV2": "derived/shengmu-z_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.2,
+          "gain_db": -13.8,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -4.8,
+          "gain_db": -13.2,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-c",
+      "symbol": "c",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-c_FV1.mp3",
+        "MV2": "derived/shengmu-c_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.9,
+          "gain_db": -13.1,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -4.5,
+          "gain_db": -13.5,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-s",
+      "symbol": "s",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-s_FV1.mp3",
+        "MV2": "derived/shengmu-s_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -6.1,
+          "gain_db": -11.9,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -4.8,
+          "gain_db": -13.2,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "zhengti-zi",
+      "symbol": "zi",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/zhengti-zi_FV1.mp3",
+        "MV2": "default/zhengti-zi_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.2,
+          "gain_db": -13.8
+        },
+        "MV2": {
+          "src_lufs": -4.8,
+          "gain_db": -13.2
+        }
+      }
+    },
+    {
+      "id": "zhengti-ci",
+      "symbol": "ci",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/zhengti-ci_FV1.mp3",
+        "MV2": "default/zhengti-ci_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.9,
+          "gain_db": -13.1
+        },
+        "MV2": {
+          "src_lufs": -4.5,
+          "gain_db": -13.5
+        }
+      }
+    },
+    {
+      "id": "zhengti-si",
+      "symbol": "si",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/zhengti-si_FV1.mp3",
+        "MV2": "default/zhengti-si_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -6.1,
+          "gain_db": -11.9
+        },
+        "MV2": {
+          "src_lufs": -4.8,
+          "gain_db": -13.2
+        }
+      }
+    },
+    {
+      "id": "shengmu-zh",
+      "symbol": "zh",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-zh_FV1.mp3",
+        "MV2": "derived/shengmu-zh_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.5,
+          "gain_db": -13.5,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -4.2,
+          "gain_db": -13.8,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-ch",
+      "symbol": "ch",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-ch_FV1.mp3",
+        "MV2": "derived/shengmu-ch_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.1,
+          "gain_db": -12.9,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -5.2,
+          "gain_db": -12.8,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-sh",
+      "symbol": "sh",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-sh_FV1.mp3",
+        "MV2": "derived/shengmu-sh_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.4,
+          "gain_db": -12.6,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -4.9,
+          "gain_db": -13.1,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "shengmu-r",
+      "symbol": "r",
+      "status": "derived",
+      "method": "cut_onset",
+      "files": {
+        "FV1": "derived/shengmu-r_FV1.mp3",
+        "MV2": "derived/shengmu-r_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.2,
+          "gain_db": -13.8,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        },
+        "MV2": {
+          "src_lufs": -6.4,
+          "gain_db": -11.6,
+          "cut": "atrim=0:0.24,afade=t=out:st=0.16:d=0.08"
+        }
+      }
+    },
+    {
+      "id": "zhengti-zhi",
+      "symbol": "zhi",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/zhengti-zhi_FV1.mp3",
+        "MV2": "default/zhengti-zhi_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.5,
+          "gain_db": -13.5
+        },
+        "MV2": {
+          "src_lufs": -4.2,
+          "gain_db": -13.8
+        }
+      }
+    },
+    {
+      "id": "zhengti-chi",
+      "symbol": "chi",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/zhengti-chi_FV1.mp3",
+        "MV2": "default/zhengti-chi_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.1,
+          "gain_db": -12.9
+        },
+        "MV2": {
+          "src_lufs": -5.2,
+          "gain_db": -12.8
+        }
+      }
+    },
+    {
+      "id": "zhengti-shi",
+      "symbol": "shi",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/zhengti-shi_FV1.mp3",
+        "MV2": "default/zhengti-shi_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.4,
+          "gain_db": -12.6
+        },
+        "MV2": {
+          "src_lufs": -4.9,
+          "gain_db": -13.1
+        }
+      }
+    },
+    {
+      "id": "zhengti-ri",
+      "symbol": "ri",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/zhengti-ri_FV1.mp3",
+        "MV2": "default/zhengti-ri_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.2,
+          "gain_db": -13.8
+        },
+        "MV2": {
+          "src_lufs": -6.4,
+          "gain_db": -11.6
+        }
+      }
+    },
+    {
+      "id": "yunmu-ai",
+      "symbol": "ai",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-ai_FV1.mp3",
+        "MV2": "default/yunmu-ai_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -6.3,
+          "gain_db": -11.7
+        },
+        "MV2": {
+          "src_lufs": -8.1,
+          "gain_db": -9.9
+        }
+      }
+    },
+    {
+      "id": "yunmu-ei",
+      "symbol": "ei",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-ei_FV1.mp3",
+        "MV2": "default/yunmu-ei_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.3,
+          "gain_db": -13.7
+        },
+        "MV2": {
+          "src_lufs": -6.5,
+          "gain_db": -11.5
+        }
+      }
+    },
+    {
+      "id": "yunmu-ui",
+      "symbol": "ui",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-ui_FV1.mp3",
+        "MV2": "default/yunmu-ui_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.8,
+          "gain_db": -12.2
+        },
+        "MV2": {
+          "src_lufs": -7.3,
+          "gain_db": -10.7
+        }
+      }
+    },
+    {
+      "id": "yunmu-ao",
+      "symbol": "ao",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-ao_FV1.mp3",
+        "MV2": "default/yunmu-ao_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.6,
+          "gain_db": -13.4
+        },
+        "MV2": {
+          "src_lufs": -6.5,
+          "gain_db": -11.5
+        }
+      }
+    },
+    {
+      "id": "yunmu-ou",
+      "symbol": "ou",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-ou_FV1.mp3",
+        "MV2": "default/yunmu-ou_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.0,
+          "gain_db": -13.0
+        },
+        "MV2": {
+          "src_lufs": -7.4,
+          "gain_db": -10.6
+        }
+      }
+    },
+    {
+      "id": "yunmu-iu",
+      "symbol": "iu",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-iu_FV1.mp3",
+        "MV2": "default/yunmu-iu_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.7,
+          "gain_db": -12.3
+        },
+        "MV2": {
+          "src_lufs": -6.7,
+          "gain_db": -11.3
+        }
+      }
+    },
+    {
+      "id": "yunmu-ie",
+      "symbol": "ie",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-ie_FV1.mp3",
+        "MV2": "default/yunmu-ie_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.1,
+          "gain_db": -12.9
+        },
+        "MV2": {
+          "src_lufs": -7.4,
+          "gain_db": -10.6
+        }
+      }
+    },
+    {
+      "id": "yunmu-üe",
+      "symbol": "üe",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-üe_FV1.mp3",
+        "MV2": "default/yunmu-üe_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.1,
+          "gain_db": -13.9
+        },
+        "MV2": {
+          "src_lufs": -5.9,
+          "gain_db": -12.1
+        }
+      }
+    },
+    {
+      "id": "yunmu-er",
+      "symbol": "er",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-er_FV1.mp3",
+        "MV2": "default/yunmu-er_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -6.5,
+          "gain_db": -11.5
+        },
+        "MV2": {
+          "src_lufs": -7.5,
+          "gain_db": -10.5
+        }
+      }
+    },
+    {
+      "id": "zhengti-ye",
+      "symbol": "ye",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/zhengti-ye_FV1.mp3",
+        "MV2": "default/zhengti-ye_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.1,
+          "gain_db": -12.9
+        },
+        "MV2": {
+          "src_lufs": -7.4,
+          "gain_db": -10.6
+        }
+      }
+    },
+    {
+      "id": "zhengti-yue",
+      "symbol": "yue",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/zhengti-yue_FV1.mp3",
+        "MV2": "default/zhengti-yue_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.1,
+          "gain_db": -13.9
+        },
+        "MV2": {
+          "src_lufs": -5.9,
+          "gain_db": -12.1
+        }
+      }
+    },
+    {
+      "id": "yunmu-an",
+      "symbol": "an",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-an_FV1.mp3",
+        "MV2": "default/yunmu-an_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -7.8,
+          "gain_db": -10.2
+        },
+        "MV2": {
+          "src_lufs": -10.5,
+          "gain_db": -7.5
+        }
+      }
+    },
+    {
+      "id": "yunmu-en",
+      "symbol": "en",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-en_FV1.mp3",
+        "MV2": "default/yunmu-en_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -9.7,
+          "gain_db": -8.3
+        },
+        "MV2": {
+          "src_lufs": -5.9,
+          "gain_db": -12.1
+        }
+      }
+    },
+    {
+      "id": "yunmu-in",
+      "symbol": "in",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-in_FV1.mp3",
+        "MV2": "default/yunmu-in_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -7.9,
+          "gain_db": -10.1
+        },
+        "MV2": {
+          "src_lufs": -7.9,
+          "gain_db": -10.1
+        }
+      }
+    },
+    {
+      "id": "yunmu-un",
+      "symbol": "un",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-un_FV1.mp3",
+        "MV2": "default/yunmu-un_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -8.2,
+          "gain_db": -9.8
+        },
+        "MV2": {
+          "src_lufs": -8.9,
+          "gain_db": -9.1
+        }
+      }
+    },
+    {
+      "id": "yunmu-ün",
+      "symbol": "ün",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-ün_FV1.mp3",
+        "MV2": "default/yunmu-ün_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -6.2,
+          "gain_db": -11.8
+        },
+        "MV2": {
+          "src_lufs": -7.7,
+          "gain_db": -10.3
+        }
+      }
+    },
+    {
+      "id": "zhengti-yuan",
+      "symbol": "yuan",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/zhengti-yuan_FV1.mp3",
+        "MV2": "default/zhengti-yuan_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.7,
+          "gain_db": -12.3
+        },
+        "MV2": {
+          "src_lufs": -9.3,
+          "gain_db": -8.7
+        }
+      }
+    },
+    {
+      "id": "zhengti-yin",
+      "symbol": "yin",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/zhengti-yin_FV1.mp3",
+        "MV2": "default/zhengti-yin_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -7.9,
+          "gain_db": -10.1
+        },
+        "MV2": {
+          "src_lufs": -7.9,
+          "gain_db": -10.1
+        }
+      }
+    },
+    {
+      "id": "zhengti-yun",
+      "symbol": "yun",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/zhengti-yun_FV1.mp3",
+        "MV2": "default/zhengti-yun_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -6.2,
+          "gain_db": -11.8
+        },
+        "MV2": {
+          "src_lufs": -7.7,
+          "gain_db": -10.3
+        }
+      }
+    },
+    {
+      "id": "yunmu-ang",
+      "symbol": "ang",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-ang_FV1.mp3",
+        "MV2": "default/yunmu-ang_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -7.0,
+          "gain_db": -11.0
+        },
+        "MV2": {
+          "src_lufs": -7.1,
+          "gain_db": -10.9
+        }
+      }
+    },
+    {
+      "id": "yunmu-eng",
+      "symbol": "eng",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-eng_FV1.mp3",
+        "MV2": "default/yunmu-eng_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.4,
+          "gain_db": -13.6
+        },
+        "MV2": {
+          "src_lufs": -7.6,
+          "gain_db": -10.4
+        }
+      }
+    },
+    {
+      "id": "yunmu-ing",
+      "symbol": "ing",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-ing_FV1.mp3",
+        "MV2": "default/yunmu-ing_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.0,
+          "gain_db": -13.0
+        },
+        "MV2": {
+          "src_lufs": -8.2,
+          "gain_db": -9.8
+        }
+      }
+    },
+    {
+      "id": "yunmu-ong",
+      "symbol": "ong",
+      "status": "derived",
+      "method": "cut_rhyme",
+      "files": {
+        "FV1": "derived/yunmu-ong_FV1.mp3",
+        "MV2": "derived/yunmu-ong_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -9.5,
+          "gain_db": -8.5,
+          "cut_s": 0.039909297052154194,
+          "out_lufs": -21.3
+        },
+        "MV2": {
+          "src_lufs": -9.1,
+          "gain_db": -8.9,
+          "cut_s": 0.03192743764172336,
+          "out_lufs": -21.9
+        }
+      },
+      "recut": true
+    },
+    {
+      "id": "zhengti-ying",
+      "symbol": "ying",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/zhengti-ying_FV1.mp3",
+        "MV2": "default/zhengti-ying_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.0,
+          "gain_db": -13.0
+        },
+        "MV2": {
+          "src_lufs": -8.2,
+          "gain_db": -9.8
+        }
+      }
+    },
+    {
+      "id": "yunmu-extra-ê",
+      "symbol": "ê",
+      "status": "gap",
+      "files": {},
+      "note": "Tone Perfect 约 410 个音节清单不含 ê（[ɛ]）。"
+    },
+    {
+      "id": "yunmu-extra-ia",
+      "symbol": "ia",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-extra-ia_FV1.mp3",
+        "MV2": "default/yunmu-extra-ia_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.2,
+          "gain_db": -12.8
+        },
+        "MV2": {
+          "src_lufs": -10.6,
+          "gain_db": -7.4
+        }
+      }
+    },
+    {
+      "id": "yunmu-extra-iao",
+      "symbol": "iao",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-extra-iao_FV1.mp3",
+        "MV2": "default/yunmu-extra-iao_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -6.9,
+          "gain_db": -11.1
+        },
+        "MV2": {
+          "src_lufs": -8.9,
+          "gain_db": -9.1
+        }
+      }
+    },
+    {
+      "id": "yunmu-extra-ian",
+      "symbol": "ian",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-extra-ian_FV1.mp3",
+        "MV2": "default/yunmu-extra-ian_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -7.1,
+          "gain_db": -10.9
+        },
+        "MV2": {
+          "src_lufs": -6.9,
+          "gain_db": -11.1
+        }
+      }
+    },
+    {
+      "id": "yunmu-extra-iang",
+      "symbol": "iang",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-extra-iang_FV1.mp3",
+        "MV2": "default/yunmu-extra-iang_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -6.8,
+          "gain_db": -11.2
+        },
+        "MV2": {
+          "src_lufs": -5.7,
+          "gain_db": -12.3
+        }
+      }
+    },
+    {
+      "id": "yunmu-extra-iong",
+      "symbol": "iong",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-extra-iong_FV1.mp3",
+        "MV2": "default/yunmu-extra-iong_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -7.2,
+          "gain_db": -10.8
+        },
+        "MV2": {
+          "src_lufs": -8.3,
+          "gain_db": -9.7
+        }
+      }
+    },
+    {
+      "id": "yunmu-extra-ua",
+      "symbol": "ua",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-extra-ua_FV1.mp3",
+        "MV2": "default/yunmu-extra-ua_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -3.8,
+          "gain_db": -14.2
+        },
+        "MV2": {
+          "src_lufs": -9.6,
+          "gain_db": -8.4
+        }
+      }
+    },
+    {
+      "id": "yunmu-extra-uo",
+      "symbol": "uo",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-extra-uo_FV1.mp3",
+        "MV2": "default/yunmu-extra-uo_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -4.5,
+          "gain_db": -13.5
+        },
+        "MV2": {
+          "src_lufs": -7.5,
+          "gain_db": -10.5
+        }
+      }
+    },
+    {
+      "id": "yunmu-extra-uai",
+      "symbol": "uai",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-extra-uai_FV1.mp3",
+        "MV2": "default/yunmu-extra-uai_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -6.6,
+          "gain_db": -11.4
+        },
+        "MV2": {
+          "src_lufs": -8.6,
+          "gain_db": -9.4
+        }
+      }
+    },
+    {
+      "id": "yunmu-extra-uan",
+      "symbol": "uan",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-extra-uan_FV1.mp3",
+        "MV2": "default/yunmu-extra-uan_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -7.6,
+          "gain_db": -10.4
+        },
+        "MV2": {
+          "src_lufs": -9.9,
+          "gain_db": -8.1
+        }
+      }
+    },
+    {
+      "id": "yunmu-extra-uang",
+      "symbol": "uang",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-extra-uang_FV1.mp3",
+        "MV2": "default/yunmu-extra-uang_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.2,
+          "gain_db": -12.8
+        },
+        "MV2": {
+          "src_lufs": -9.6,
+          "gain_db": -8.4
+        }
+      }
+    },
+    {
+      "id": "yunmu-extra-ueng",
+      "symbol": "ueng",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-extra-ueng_FV1.mp3",
+        "MV2": "default/yunmu-extra-ueng_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -9.6,
+          "gain_db": -8.4
+        },
+        "MV2": {
+          "src_lufs": -5.9,
+          "gain_db": -12.1
+        }
+      }
+    },
+    {
+      "id": "yunmu-extra-üan",
+      "symbol": "üan",
+      "status": "available",
+      "method": "direct",
+      "files": {
+        "FV1": "default/yunmu-extra-üan_FV1.mp3",
+        "MV2": "default/yunmu-extra-üan_MV2.mp3"
+      },
+      "gains": {
+        "FV1": {
+          "src_lufs": -5.7,
+          "gain_db": -12.3
+        },
+        "MV2": {
+          "src_lufs": -9.3,
+          "gain_db": -8.7
+        }
+      }
+    }
+  ]
+}

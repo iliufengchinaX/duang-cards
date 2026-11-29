@@ -139,7 +139,8 @@ applyLayoutBreakpoints(W, true);
 // sits low enough that the water in front of it reads as a platform.
 const FRAME_TOP = CH - 3.6, FRAME_BOTTOM = -2.9;
 const HOME_Y = (FRAME_TOP + FRAME_BOTTOM) / 2;
-const fitScale = () => Math.max(H / (FRAME_TOP - FRAME_BOTTOM), W / (CW - 0.8));
+const EDGE_MARGIN_X = 0.55; // inner safety margin so sparse edge strands & floor fade never read as black void
+const fitScale = () => Math.max(H / (FRAME_TOP - FRAME_BOTTOM), W / Math.max(1, CW - EDGE_MARGIN_X * 2));
 const LS_MIN = () => Math.log(fitScale());
 
 // The child stands on the water a little in front of the curtain. He is a filmed loop (1280×720,
@@ -252,7 +253,7 @@ function touchWater(sx, sy, strong) {
 function buildFibres() {
   // Wide enough to cover this window, or the whole screen should the window grow.
   const aspect = Math.max(W / H, (screen.width || W) / (screen.height || H));
-  CW = clamp((FRAME_TOP - FRAME_BOTTOM) * aspect * 1.12, 8.5, 42);
+  CW = clamp((FRAME_TOP - FRAME_BOTTOM) * aspect * 1.16, 8.8, 42);
   SPACING = CW / NF; PHOTO_W = 0.8 * SPACING; SLOT = 1.9 * PHOTO_W;
   const rows = Math.ceil(NF / 1024), fs = new Float32Array(1024 * rows * 4);
   for (let i = 0; i < NF; i++) {
@@ -469,17 +470,37 @@ function onMusicGesture(e) {
   playMusic();
 }
 let photoStream = false, wantPhotos = false;
+function openingAtlasOrder() {
+  if (!photos.length || !atlases.length) return null;
+  const counts = new Map();
+  const center = handLine >= 0 ? handLine : (NF >> 1);
+  const n = photos.length;
+  for (let dl = -7; dl <= 7; dl++) {
+    const line = clamp(center + dl, 0, NF - 1);
+    for (let slot = 0; slot < STREAM_TH; slot++) {
+      let layer = streamLayer(line, slot);
+      if (layer >= n) layer %= n;
+      const a = photos[layer]?.atlas;
+      if (a != null) counts.set(a, (counts.get(a) || 0) + 1);
+    }
+  }
+  return [...counts.keys()].sort((a, b) => (counts.get(b) - counts.get(a)) || (a - b));
+}
 function beginRest() {
   if (!restReady || photosStarted) return;
   photosStarted = true;
   if (!photos.length) { body.classList.add('loaded'); return; }
   ensureMusic();
+  wantPhotos = true;
+  beginPhotos();
 }
-// Atlases stay off the first paint. They start only after the visitor walks into the curtain.
+// First paint renders the golden rain immediately; then the priority atlas streams in right
+// away so opening-view photographs appear quickly while the rest fill in behind it.
 function beginPhotos() {
-  if (photoStream || !wantPhotos || !arrTex || !photos.length) return;
+  if (photoStream || !arrTex || !photos.length) return;
+  if (!wantPhotos) return;
   photoStream = true;
-  streamTextures(gl, arrTex, photos, atlases, progress => $loader.style.setProperty('--p', progress.toFixed(3)))
+  streamTextures(gl, arrTex, photos, atlases, progress => $loader.style.setProperty('--p', progress.toFixed(3)), openingAtlasOrder())
     .then(() => body.classList.add('loaded'))
     .catch(err => console.warn(err));
 }
@@ -792,7 +813,10 @@ function resize(force = false) {
     if (lsBeforeStory != null && prevStoryZt != null) {
       lsBeforeStory = clamp(newMin + prevStoryZt * newSpan, newMin, newMax);
     }
-    if (!gate.active) anchor = null;
+    if (!gate.active) {
+      anchor = null;
+      clampCamToCurtain();
+    }
   }
   resizeDust();
   resizeDeferred = false;
@@ -830,6 +854,50 @@ window.visualViewport?.addEventListener('resize', () => {
   }
 });
 
+// Keep the visible frustum strictly inside the gold-rain curtain & water platform at every zoom.
+function clampCamToCurtain() {
+  const scale = Math.exp(cam.ls);
+  const halfW = W / (2 * scale);
+  const halfH = H / (2 * scale);
+  const zt = zoomT();
+  const far = 1 - smooth(1.2, 5.0, SPACING * scale);
+
+  // Inner horizontal margin keeps sparse edge strands & floor edge fade outside the viewport.
+  const marginX = 0.15 + (EDGE_MARGIN_X - 0.15) * far;
+  const geomMaxX = Math.max(0, CW / 2 - marginX - halfW);
+  // At or near LS_MIN the curtain already fills the viewport; allow minimal travel until zoomed in.
+  const panGate = 0.10 + 0.90 * smooth(0, 0.12, zt);
+  const maxX = geomMaxX * panGate;
+
+  // Vertical coverage: at far zoom fibres fade above FRAME_TOP (CH - 3.6); up close they reach near CH.
+  // Bottom lifts from FRAME_BOTTOM (-2.9, water platform) toward waterline (0.0) as the visitor zooms in.
+  const topBound = FRAME_TOP + (1 - far) * (CH - 0.45 - FRAME_TOP);
+  const bottomBound = FRAME_BOTTOM + (0 - FRAME_BOTTOM) * smooth(0.06, 0.42, zt);
+  let minY = bottomBound + halfH;
+  let maxY = topBound - halfH;
+  if (minY > maxY) {
+    minY = maxY = (bottomBound + topBound) * 0.5;
+  } else {
+    const restY = clamp(HOME_Y, minY, maxY);
+    minY = restY - (restY - minY) * panGate;
+    maxY = restY + (maxY - restY) * panGate;
+  }
+
+  const rawX = cam.x, rawY = cam.y;
+  cam.x = clamp(rawX, -maxX, maxX);
+  cam.y = clamp(rawY, minY, maxY);
+
+  const clampedX = cam.x !== rawX;
+  const clampedY = cam.y !== rawY;
+  if (clampedX && ((rawX < -maxX && cam.vx < 0) || (rawX > maxX && cam.vx > 0))) cam.vx = 0;
+  if (clampedY && ((rawY < minY && cam.vy < 0) || (rawY > maxY && cam.vy > 0))) cam.vy = 0;
+  if ((clampedX || clampedY) && anchor && anchor.drag) {
+    const p = unproject(anchor.sx, anchor.sy);
+    if (clampedX) { anchor.wx = p.x; if (drag) drag.wx = p.x; }
+    if (clampedY) { anchor.wy = p.y; if (drag) drag.wy = p.y; }
+  }
+}
+
 // ────────────────────────────────────────────────────────────── frame
 
 function step(dt, now, rawDt) {
@@ -865,7 +933,7 @@ function step(dt, now, rawDt) {
   if (!(gate.active && gate.pin)) {
     cam.x = damp(cam.x, 0, 7 * home, dt); cam.y = damp(cam.y, HOME_Y, 7 * home, dt);
   }
-  cam.x = clamp(cam.x, -CW / 2 - 0.6, CW / 2 + 0.6); cam.y = clamp(cam.y, -2.5, CH + 1.2);
+  clampCamToCurtain();
   holdChildPin();
 
   // Time dilation: a waterfall far away, a slow drift up close, almost still behind an open story.
@@ -1467,6 +1535,7 @@ function hideCastleView() {
   gate.pulling = false;
   try { $pull.pause(); $pull.currentTime = 0; } catch (e) { /* clip can restart next time */ }
   anchor = null;
+  clampCamToCurtain();
   canvas.style.opacity = '';
   const back = gate.holdTime;
   if (back != null && $video && Math.abs(($video.currentTime || 0) - back) > 0.08) {
@@ -1659,9 +1728,14 @@ async function boot() {
   if (QS.has('settled') || SHOTS[QS.get('shot')] != null) intro = 5;
   last = performance.now();
   requestAnimationFrame(frame);
+  // Start streaming the priority photo atlas right after first curtain paint (never blocks first paint).
+  requestAnimationFrame(() => {
+    wantPhotos = true;
+    beginPhotos();
+  });
   view.route(); // a shared link opens straight into its story
   beginRest();
-  window.__undertow = { cam, stories, fib, photos, streamLayer, get hover() { return hover; }, get handLine() { return handLine; }, pickLine, chapterAt, project, unproject, openStory, zoomBy, enter, LS_MIN, LS_MAX, get slot() { return SLOT; }, get spacing() { return SPACING; } };
+  window.__undertow = { cam, stories, fib, photos, streamLayer, get hover() { return hover; }, get handLine() { return handLine; }, pickLine, chapterAt, project, unproject, openStory, zoomBy, enter, LS_MIN, LS_MAX, clampCamToCurtain, get cw() { return CW; }, get slot() { return SLOT; }, get spacing() { return SPACING; } };
   window.__gate = gate;
   if (QS.has('play') || SHOTS[QS.get('shot')] != null) beginCastle();
   else {

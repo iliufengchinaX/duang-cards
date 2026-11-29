@@ -1,0 +1,617 @@
+/* Hello Duang · 汉语拼音查阅库样式（沿用 site.css 与 Word Bank 视觉语言） */
+
+.py-page {
+  overflow-x: clip;
+}
+
+.py-head {
+  padding: 28px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 28px;
+}
+
+.py-head-copy {
+  flex: 1 1 320px;
+}
+
+.py-head h1 {
+  margin: 0;
+  font-size: clamp(36px, 5.2vw, 52px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+}
+
+.py-head .lede {
+  margin-top: 10px;
+  max-width: 44em;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.py-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 0;
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.py-facts strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.py-facts span + span::before {
+  content: "·";
+  margin: 0 10px;
+  color: rgba(22, 34, 51, 0.28);
+}
+
+.py-progress-text {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.py-meter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 10px;
+}
+
+.py-meter-row .meter {
+  margin-top: 0;
+  flex: 0 1 220px;
+  width: 220px;
+}
+
+.py-local-note {
+  font-size: 12px;
+  color: var(--ink-soft);
+  opacity: 0.85;
+}
+
+/* Speaker switch */
+.py-speaker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.py-spk-btn {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 160ms ease, color 160ms ease, transform 140ms ease;
+}
+
+.py-spk-btn.is-active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 14px -8px rgba(11, 87, 208, 0.85);
+}
+
+/* Search bar */
+.py-controls {
+  margin-top: 18px;
+}
+
+.py-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 0 16px;
+  min-height: 52px;
+  border-radius: 18px;
+  max-width: 640px;
+}
+
+.py-search:focus-within {
+  border-color: rgba(11, 87, 208, 0.42);
+  box-shadow: 0 0 0 3px rgba(11, 87, 208, 0.12), var(--shadow);
+}
+
+.py-search-ico {
+  flex: none;
+  color: var(--ink-soft);
+  opacity: 0.72;
+}
+
+.py-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 50px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.py-search-input::placeholder {
+  color: rgba(58, 58, 60, 0.62);
+}
+
+.py-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.py-search-clear {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(22, 34, 51, 0.08);
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.py-search-clear[hidden] {
+  display: none;
+}
+
+/* Category sticky rail */
+.py-rail {
+  position: sticky;
+  top: calc(var(--nav-h) + 8px);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  margin-top: 18px;
+  padding: 6px 8px;
+  border-radius: 18px;
+  scrollbar-width: none;
+}
+
+.py-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.py-rail a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.py-rail a:hover {
+  background: rgba(11, 87, 208, 0.08);
+  color: var(--ink);
+}
+
+.py-rail a.is-current {
+  background: var(--accent);
+  color: #fff;
+}
+
+.py-rail a small {
+  font-size: 12px;
+  opacity: 0.78;
+  font-weight: 500;
+}
+
+/* Stage & Sections */
+.py-stage {
+  margin-top: 22px;
+}
+
+.py-search-results[hidden],
+.py-sections[hidden] {
+  display: none;
+}
+
+.py-sec {
+  scroll-margin-top: calc(var(--nav-h) + 64px);
+}
+
+.py-sec + .py-sec {
+  margin-top: 40px;
+}
+
+.py-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin-bottom: 14px;
+}
+
+.py-sec-head h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.py-sec-count {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.py-sec-desc {
+  flex: 1 0 100%;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+/* Grid & Cards */
+.py-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 600px) {
+  .py-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (min-width: 920px) {
+  .py-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.py-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 13px;
+  border-radius: 22px;
+  background: rgba(247, 249, 252, 0.94);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  min-width: 0;
+}
+
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .py-card {
+    background: rgba(255, 255, 255, 0.68);
+    -webkit-backdrop-filter: blur(22px) saturate(1.7);
+    backdrop-filter: blur(22px) saturate(1.7);
+  }
+}
+
+.py-card.is-on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), 0 16px 34px -18px rgba(11, 87, 208, 0.52);
+}
+
+.py-card.is-err {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px var(--danger);
+}
+
+.py-card.is-gap {
+  background: rgba(242, 245, 249, 0.72);
+  border-style: dashed;
+  border-color: rgba(22, 34, 51, 0.22);
+  box-shadow: none;
+}
+
+.py-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+  min-height: 20px;
+}
+
+.py-heard-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.py-card.is-heard .py-heard-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.py-ex-char {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(22, 34, 51, 0.06);
+}
+
+.py-gap-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--danger);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(122, 46, 31, 0.09);
+}
+
+/* Primary symbol play trigger */
+.py-main-btn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 6px 4px 10px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  color: inherit;
+  touch-action: manipulation;
+  transition: background 150ms ease, transform 140ms ease;
+}
+
+.py-main-btn:hover {
+  background: rgba(11, 87, 208, 0.055);
+}
+
+.py-symbol {
+  font-size: clamp(32px, 4.2vw, 42px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: var(--ink);
+  font-family: "SF Pro Rounded", var(--font);
+}
+
+.py-card.is-on .py-symbol {
+  color: var(--accent);
+}
+
+.py-card.is-gap .py-symbol {
+  color: var(--ink-soft);
+  opacity: 0.8;
+}
+
+.py-word {
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+.py-play-pill {
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 6px 14px -10px rgba(11, 87, 208, 0.85);
+}
+
+.py-main-btn.is-play .py-ico-play {
+  display: none;
+}
+
+.py-gap-body {
+  padding: 6px 4px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.py-gap-note {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+/* 4-tone quick buttons */
+.py-tones {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.py-tone-btn {
+  min-height: 34px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(11, 87, 208, 0.08);
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  transition: background 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.py-tone-btn:hover {
+  background: rgba(11, 87, 208, 0.16);
+}
+
+.py-tone-btn.is-play {
+  background: var(--accent);
+  color: #fff;
+}
+
+.py-oops {
+  display: none;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--danger);
+  text-align: center;
+}
+
+.py-card.is-err .py-oops {
+  display: block;
+}
+
+/* Search results & empty states */
+.py-results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.py-results-summary {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.py-text-btn {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 4px;
+}
+
+.py-empty,
+.py-loading {
+  padding: 32px 22px;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.py-empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.py-empty-sub {
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.py-pill-btn {
+  margin-top: 16px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.py-foot {
+  margin-top: 64px;
+}
+
+/* Codrops ClickEffects — Tamara (recolored to Hello Duang palette) */
+.cbutton--effect-tamara {
+  position: relative;
+  overflow: visible;
+}
+
+.cbutton--effect-tamara::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 0 0 3px rgba(11, 87, 208, 0.05);
+}
+
+.cbutton--effect-tamara.cbutton--click::after {
+  animation: py-anim-tamara 0.5s ease-out forwards;
+}
+
+@keyframes py-anim-tamara {
+  0% {
+    box-shadow: 0 0 0 3px rgba(11, 87, 208, 0.34);
+    opacity: 1;
+    transform: scale3d(0.6, 0.6, 1);
+  }
+  100% {
+    box-shadow: 0 0 0 92px rgba(11, 87, 208, 0);
+    opacity: 0;
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .py-card:not(.is-gap):hover {
+    border-color: rgba(11, 87, 208, 0.24);
+    transform: translateY(-2px);
+  }
+  .py-main-btn:active,
+  .py-tone-btn:active,
+  .py-spk-btn:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cbutton--effect-tamara::after,
+  .cbutton--effect-tamara.cbutton--click::after {
+    animation: none !important;
+    opacity: 0 !important;
+    display: none !important;
+  }
+}

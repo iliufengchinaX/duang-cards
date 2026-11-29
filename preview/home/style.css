@@ -328,13 +328,15 @@ body.menu-open .menu-list li{opacity:1;translate:0 0;filter:none;
   font:400 10px/1.6 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
 
 /* ───────────── small screens ───────────── */
-html.mq-compact .nav{display:none}
-html.mq-compact .top{grid-template-columns:1fr auto}
 html.mq-compact .foot{flex-wrap:wrap;justify-content:center;row-gap:14px}
 html.mq-compact .foot-left{flex:1 1 100%;justify-content:center}
 html.mq-compact .icp{flex:1 1 100%;padding:0}
 html.mq-compact .icp a{padding:4px 8px}
 html.mq-compact .foot-right{display:none}
+html.mq-narrow .top{grid-template-columns:auto 1fr auto;align-items:center}
+html.mq-narrow #wordmark,html.mq-narrow .wordmark,html.mq-narrow #menu-btn{display:none}
+html.mq-narrow .nav{justify-self:start}
+html.mq-narrow .actions{grid-column:3;justify-self:end}
 html.mq-narrow .story-side{display:none}
 html.mq-narrow .menu-list .zh{opacity:1;translate:0 0}
 @media (prefers-reduced-motion:reduce){

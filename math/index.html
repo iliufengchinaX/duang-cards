@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#e4edf7">
+<title>5 · 10以内分与合 · Hello Duang</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="fenhe.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><span class="sun"></span><span class="sky"></span><span class="pool"></span></div>
+<a class="skip" href="#play-card">跳到宝石盘</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../cards/index.html">Hello Duang</a>
+    <nav class="menu" aria-label="栏目">
+      <a href="../index.html">首页</a>
+      <a href="../preview/castle/">城堡</a>
+      <a href="../eng/lexicon.html">Word Bank</a>
+      <a href="../cn/pinyin.html">汉语拼音</a>
+      <a href="./" aria-current="page">数学</a>
+      <a href="../cards/index.html">目录</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page fenhe-page" id="top">
+  <header class="course course-block">
+    <span class="tag">分合</span>
+    <h1 id="num-title">5</h1>
+    <p class="lede">点一种分法就能听，也可以把宝石拖到两边。</p>
+  </header>
+
+  <nav class="rail fenhe-rail" id="num-rail" aria-label="选择数字">
+    <a href="#2" data-n="2">2</a>
+    <a href="#3" data-n="3">3</a>
+    <a href="#4" data-n="4">4</a>
+    <a href="#5" data-n="5" class="is-current" aria-current="page">5</a>
+    <a href="#6" data-n="6">6</a>
+    <a href="#7" data-n="7">7</a>
+    <a href="#8" data-n="8">8</a>
+    <a href="#9" data-n="9">9</a>
+    <a href="#10" data-n="10">10</a>
+  </nav>
+
+  <section class="glass play-card" id="play-card" aria-label="宝石分合盘">
+    <div class="trays" id="trays">
+      <div class="tray" id="tray-left" data-side="left" aria-label="左边托盘">
+        <div class="gems" id="gems-left"></div>
+        <div class="n" id="count-left">2</div>
+      </div>
+      <div class="plus" aria-hidden="true">+</div>
+      <div class="tray" id="tray-right" data-side="right" aria-label="右边托盘">
+        <div class="gems" id="gems-right"></div>
+        <div class="n" id="count-right">3</div>
+      </div>
+    </div>
+
+    <div class="sentence" id="sentence" aria-live="polite">
+      <p id="sent-split">5 可以分成 2 和 3。</p>
+      <p class="join" id="sent-join">2 和 3 合起来是 5。</p>
+    </div>
+
+    <div class="listen">
+      <button class="btn" id="btn-listen" type="button" aria-label="听这一种分法">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4V5z"/>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+          <path d="M18.5 6a8.5 8.5 0 0 1 0 12"/>
+        </svg>
+        <span>听</span>
+      </button>
+    </div>
+  </section>
+
+  <div class="splits" id="splits" role="group" aria-label="分法列表"></div>
+
+  <div class="again">
+    <button class="practice" id="btn-again" type="button">再分一次</button>
+  </div>
+</main>
+
+<p class="sr" id="live" aria-live="polite"></p>
+<script src="fenhe.js"></script>
+</body>
+</html>
