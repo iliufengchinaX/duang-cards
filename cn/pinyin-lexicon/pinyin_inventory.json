@@ -1,0 +1,2489 @@
+{
+  "meta": {
+    "title": "汉语拼音音库",
+    "version": "0.1.1",
+    "date": "2026-11-27",
+    "audience": "公开儿童查阅音库",
+    "basis": "主表按部编版小学语文汉语拼音教学音表：23 个声母、24 个韵母（6 单韵母、9 复韵母、5 前鼻韵母、4 后鼻韵母）、16 个整体认读音节，共 63 项。补充表按《汉语拼音方案》韵母表中小学主表未单列、但查阅库应收的 13 个韵母：ê、ia、iao、ian、iang、iong、ua、uo、uai、uan、uang、ueng、üan。排序按部编版一年级上册汉语拼音教学顺序；补充表排在主表之后。音频方案依据密歇根州立大学 Tone Perfect 普通话声调数据库（Catherine Ryu 及团队）的用法，以及既有公开拼音点读卡的处理实践。",
+    "audio_spec": "来源：密歇根州立大学 Tone Perfect。说话人：女声 FV1、男声 MV2。使用原声，不变速，不做 EQ 或动态处理；仅静态增益到约 −18 LUFS，两声配平，192 kbps MP3 重编码。官方文件名：{音节}{声调}_{说话人}_MP3.mp3，如 ba1_FV1_MP3.mp3、ba1_MV2_MP3.mp3。库中无轻声，也无独立声母文件。独立声母用同说话人呼读音节（阴平）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。光杆 i / u / ü 归档为 yi / wu / yu；lü 归档为 lv（如 lv2）；j / q / x 后的 ü 使用 ju / qu / xu 文件。查阅默认播放阴平（第一声）；若该条对应完整音节，可另备四声。制作环境目前只有既有点读卡用过的音频子集，完整 Tone Perfect 数据集需在制作时按文件名核对是否存在。本地抽取文件名有时省略 _MP3 后缀，以官方带 _MP3 的文件名为准。公开页面不要写本地文件夹路径。",
+    "categories": {
+      "shengmu": "声母，23 个，按教学组 bpmf / dtnl / gkh / jqx / zcs / zhchshr / yw",
+      "yunmu_dan": "单韵母，6 个：a o e i u ü",
+      "yunmu_fu": "复韵母，9 个：ai ei ui ao ou iu ie üe er（ui、iu 为省略式；er 在小学归入复韵母）",
+      "yunmu_qianbi": "前鼻韵母，5 个：an en in un ün（un 为 uen 的省略式）",
+      "yunmu_houbi": "后鼻韵母，4 个：ang eng ing ong",
+      "zhengti": "整体认读音节，16 个，直接读、不拼",
+      "yunmu_extra": "汉语拼音方案补充韵母，13 个，小学常当拼读组合，查阅库单列"
+    },
+    "counts": {
+      "main": 63,
+      "extra": 13,
+      "total": 76,
+      "by_category": {
+        "yunmu_dan": 6,
+        "shengmu": 23,
+        "zhengti": 16,
+        "yunmu_fu": 9,
+        "yunmu_qianbi": 5,
+        "yunmu_houbi": 4,
+        "yunmu_extra": 13
+      }
+    },
+    "audio_status_counts": {
+      "available": 51,
+      "derived": 24,
+      "gap": 1
+    },
+    "not_for_publish_until_home_places_them": true
+  },
+  "items": [
+    {
+      "id": "yunmu-a",
+      "symbol": "a",
+      "category": "yunmu_dan",
+      "group": "dan",
+      "sort": 1,
+      "reading": "读 ā（阴平）。口型张大。",
+      "example_char": "啊",
+      "example_pinyin": "ā",
+      "example_word": "阿姨 ā yí",
+      "teaching_notes": "可带四声：ā á ǎ à。无调号的查阅读法用阴平。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "a",
+        "tp_female_file": "a1_FV1_MP3.mp3",
+        "tp_male_file": "a1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/py01.html",
+            "button": "a",
+            "label": "a 张大嘴巴"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "a1",
+            "label": "ā"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "a2",
+            "label": "á"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "a3",
+            "label": "ǎ"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "a4",
+            "label": "à"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 a1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-o",
+      "symbol": "o",
+      "category": "yunmu_dan",
+      "group": "dan",
+      "sort": 2,
+      "reading": "读 ō（阴平）。口型圆。",
+      "example_char": "喔",
+      "example_pinyin": "ō",
+      "example_word": "喔 ō",
+      "teaching_notes": "可带四声：ō ó ǒ ò。无调号的查阅读法用阴平。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "o",
+        "tp_female_file": "o1_FV1_MP3.mp3",
+        "tp_male_file": "o1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/py01.html",
+            "button": "o",
+            "label": "o 圆圆嘴巴"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "o1",
+            "label": "ō"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "o2",
+            "label": "ó"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "o3",
+            "label": "ǒ"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "o4",
+            "label": "ò"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 o1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-e",
+      "symbol": "e",
+      "category": "yunmu_dan",
+      "group": "dan",
+      "sort": 3,
+      "reading": "读 ē（阴平）。嘴角向两边拉，口型扁。",
+      "example_char": "鹅",
+      "example_pinyin": "é",
+      "example_word": "鹅 é",
+      "teaching_notes": "可带四声：ē é ě è。与补充韵母 ê 不同，ê 口型更开。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "e",
+        "tp_female_file": "e1_FV1_MP3.mp3",
+        "tp_male_file": "e1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/py01.html",
+            "button": "e",
+            "label": "e 扁扁嘴巴"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "e1",
+            "label": "ē"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "e2",
+            "label": "é"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "e3",
+            "label": "ě"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "e4",
+            "label": "è"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 e1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-i",
+      "symbol": "i",
+      "category": "yunmu_dan",
+      "group": "dan",
+      "sort": 4,
+      "reading": "读 yī（阴平）。牙齿对齐，嘴角展开。",
+      "example_char": "衣",
+      "example_pinyin": "yī",
+      "example_word": "衣服 yī fu",
+      "teaching_notes": "光杆 i 在 Tone Perfect 中归档为 yi。与整体认读 yi 同音；yi 是零声母写法，直接读、不拼。不要与 zi/ci/si、zhi/chi/shi/ri 里的舌尖元音 -i 混淆。",
+      "audio": {
+        "status": "available",
+        "method": "use_yi_wu_yu",
+        "tp_base": "yi",
+        "tp_female_file": "yi1_FV1_MP3.mp3",
+        "tp_male_file": "yi1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/py01.html",
+            "button": "i",
+            "label": "i 牙齿对齐"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "yi1",
+            "label": "ī"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "yi2",
+            "label": "í"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "yi3",
+            "label": "ǐ"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "yi4",
+            "label": "ì"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 yi1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。光杆 i 使用 yi 文件。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-u",
+      "symbol": "u",
+      "category": "yunmu_dan",
+      "group": "dan",
+      "sort": 5,
+      "reading": "读 wū（阴平）。嘴唇拢圆、向前突。",
+      "example_char": "乌",
+      "example_pinyin": "wū",
+      "example_word": "乌鸦 wū yā",
+      "teaching_notes": "光杆 u 在 Tone Perfect 中归档为 wu。与整体认读 wu 同音；wu 是零声母写法，直接读、不拼。",
+      "audio": {
+        "status": "available",
+        "method": "use_yi_wu_yu",
+        "tp_base": "wu",
+        "tp_female_file": "wu1_FV1_MP3.mp3",
+        "tp_male_file": "wu1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/py01.html",
+            "button": "u",
+            "label": "u 嘴巴突出"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "wu1",
+            "label": "ū"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "wu2",
+            "label": "ú"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "wu3",
+            "label": "ǔ"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "wu4",
+            "label": "ù"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 wu1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。光杆 u 使用 wu 文件。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-ü",
+      "symbol": "ü",
+      "category": "yunmu_dan",
+      "group": "dan",
+      "sort": 6,
+      "reading": "读 yū（阴平）。口型像 u，舌位像 i。",
+      "example_char": "鱼",
+      "example_pinyin": "yú",
+      "example_word": "小鱼 xiǎo yú",
+      "teaching_notes": "符号必须写 ü，不写 v。光杆 ü 在 Tone Perfect 中归档为 yu。与整体认读 yu 同音。j q x 后写成 ju/qu/xu，两点去掉，仍读 ü。",
+      "audio": {
+        "status": "available",
+        "method": "use_yi_wu_yu",
+        "tp_base": "yu",
+        "tp_female_file": "yu1_FV1_MP3.mp3",
+        "tp_male_file": "yu1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/py01.html",
+            "button": "v",
+            "label": "ü 嘴吹口哨"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "yu1",
+            "label": "ǖ"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "yu2",
+            "label": "ǘ"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "yu3",
+            "label": "ǚ"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "yu4",
+            "label": "ǜ"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 yu1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。光杆 ü 使用 yu 文件。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "shengmu-y",
+      "symbol": "y",
+      "category": "shengmu",
+      "group": "yw",
+      "sort": 7,
+      "reading": "呼读音 yi（阴平）。",
+      "example_char": "衣",
+      "example_pinyin": "yī",
+      "example_word": "衣服 yī fu",
+      "teaching_notes": "y 是声母。规则：i、in、ing 前面加 y，写成 yi、yin、ying；ia、ie、iao、iou、ian、iang、iong 把开头的 i 改成 y，写成 ya、ye、yao、you、yan、yang、yong。ü、üe、ün、üan 写成 yu、yue、yun、yuan。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "yi",
+        "tp_female_file": "yi1_FV1_MP3.mp3",
+        "tp_male_file": "yi1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/py01.html",
+            "button": "i",
+            "label": "i / ī í ǐ ì（源音节 yi，独立声母尚未切取）",
+            "note": "卡上是完整音节 yi，不是切好的独立声母 y。"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 yi1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。源音节与单韵母 i、整体认读 yi 相同。"
+      }
+    },
+    {
+      "id": "shengmu-w",
+      "symbol": "w",
+      "category": "shengmu",
+      "group": "yw",
+      "sort": 8,
+      "reading": "呼读音 wu（阴平）。",
+      "example_char": "乌",
+      "example_pinyin": "wū",
+      "example_word": "乌鸦 wū yā",
+      "teaching_notes": "w 是声母。规则：u 写成 wu；ua、uo、uai、uei、uan、uen、uang、ueng 把开头的 u 改成 w，写成 wa、wo、wai、wei、wan、wen、wang、weng。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "wu",
+        "tp_female_file": "wu1_FV1_MP3.mp3",
+        "tp_male_file": "wu1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/py01.html",
+            "button": "u",
+            "label": "u / ū ú ǔ ù（源音节 wu，独立声母尚未切取）",
+            "note": "卡上是完整音节 wu，不是切好的独立声母 w。"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 wu1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。源音节与单韵母 u、整体认读 wu 相同。"
+      }
+    },
+    {
+      "id": "zhengti-yi",
+      "symbol": "yi",
+      "category": "zhengti",
+      "group": "yiwuyu",
+      "sort": 9,
+      "reading": "直接读，不拼。读 yī（阴平）。",
+      "example_char": "衣",
+      "example_pinyin": "yī",
+      "example_word": "衣服 yī fu",
+      "teaching_notes": "由 y + i 形成的整体认读音节，不要拼读。音频与单韵母 i 相同（库内为 yi）。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "yi",
+        "tp_female_file": "yi1_FV1_MP3.mp3",
+        "tp_male_file": "yi1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/py01.html",
+            "button": "yi1",
+            "label": "ī"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "yi2",
+            "label": "í"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "yi3",
+            "label": "ǐ"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "yi4",
+            "label": "ì"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "w_yi1",
+            "label": "yī 一"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 yi1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "zhengti-wu",
+      "symbol": "wu",
+      "category": "zhengti",
+      "group": "yiwuyu",
+      "sort": 10,
+      "reading": "直接读，不拼。读 wū（阴平）。",
+      "example_char": "乌",
+      "example_pinyin": "wū",
+      "example_word": "乌鸦 wū yā",
+      "teaching_notes": "由 w + u 形成的整体认读音节，不要拼读。音频与单韵母 u 相同（库内为 wu）。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "wu",
+        "tp_female_file": "wu1_FV1_MP3.mp3",
+        "tp_male_file": "wu1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/py01.html",
+            "button": "wu1",
+            "label": "ū"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "wu2",
+            "label": "ú"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "wu3",
+            "label": "ǔ"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "wu4",
+            "label": "ù"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "w_wu1",
+            "label": "wū 屋"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "w_wu3",
+            "label": "wǔ 五"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 wu1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "zhengti-yu",
+      "symbol": "yu",
+      "category": "zhengti",
+      "group": "yiwuyu",
+      "sort": 11,
+      "reading": "直接读，不拼。读 yū（阴平）。",
+      "example_char": "鱼",
+      "example_pinyin": "yú",
+      "example_word": "小鱼 xiǎo yú",
+      "teaching_notes": "ü 的零声母写法，不要拼读。音频与单韵母 ü 相同（库内为 yu）。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "yu",
+        "tp_female_file": "yu1_FV1_MP3.mp3",
+        "tp_male_file": "yu1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/py01.html",
+            "button": "yu1",
+            "label": "ǖ"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "yu2",
+            "label": "ǘ"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "yu3",
+            "label": "ǚ"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "yu4",
+            "label": "ǜ"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "w_yu2",
+            "label": "yú 鱼"
+          },
+          {
+            "card": "cn/py01.html",
+            "button": "w_yu3",
+            "label": "yǔ 雨"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 yu1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "shengmu-b",
+      "symbol": "b",
+      "category": "shengmu",
+      "group": "bpmf",
+      "sort": 12,
+      "reading": "呼读音 bo（阴平）。",
+      "example_char": "玻",
+      "example_pinyin": "bō",
+      "example_word": "玻璃 bō li",
+      "teaching_notes": "双唇不送气清塞音。呼读时带上单韵母 o。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "bo",
+        "tp_female_file": "bo1_FV1_MP3.mp3",
+        "tp_male_file": "bo1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-p",
+      "symbol": "p",
+      "category": "shengmu",
+      "group": "bpmf",
+      "sort": 13,
+      "reading": "呼读音 po（阴平）。",
+      "example_char": "坡",
+      "example_pinyin": "pō",
+      "example_word": "山坡 shān pō",
+      "teaching_notes": "双唇送气清塞音。呼读时带上单韵母 o。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "po",
+        "tp_female_file": "po1_FV1_MP3.mp3",
+        "tp_male_file": "po1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-m",
+      "symbol": "m",
+      "category": "shengmu",
+      "group": "bpmf",
+      "sort": 14,
+      "reading": "呼读音 mo（阴平）。",
+      "example_char": "摸",
+      "example_pinyin": "mō",
+      "example_word": "摸一摸 mō yi mō",
+      "teaching_notes": "双唇鼻音。呼读时带上单韵母 o。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "mo",
+        "tp_female_file": "mo1_FV1_MP3.mp3",
+        "tp_male_file": "mo1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-f",
+      "symbol": "f",
+      "category": "shengmu",
+      "group": "bpmf",
+      "sort": 15,
+      "reading": "呼读音 fo（阴平）。",
+      "example_char": "佛",
+      "example_pinyin": "fó",
+      "example_word": "大佛 dà fó",
+      "teaching_notes": "唇齿清擦音。呼读时带上单韵母 o。注意 fo 与 fou（否）是不同音节；切取源用 fo，不用 fou。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "fo",
+        "tp_female_file": "fo1_FV1_MP3.mp3",
+        "tp_male_file": "fo1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。不要误用 fou。"
+      }
+    },
+    {
+      "id": "shengmu-d",
+      "symbol": "d",
+      "category": "shengmu",
+      "group": "dtnl",
+      "sort": 16,
+      "reading": "呼读音 de（阴平）。",
+      "example_char": "弟",
+      "example_pinyin": "dì",
+      "example_word": "弟弟 dì di",
+      "teaching_notes": "舌尖不送气清塞音。呼读时带上单韵母 e。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "de",
+        "tp_female_file": "de1_FV1_MP3.mp3",
+        "tp_male_file": "de1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/dtnl.html",
+            "button": "i_d",
+            "label": "拼读条中的声母 d（如 d-ǎ-dǎ）",
+            "note": "内部键 i_d，已按 de1 切取起音。"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 de1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-t",
+      "symbol": "t",
+      "category": "shengmu",
+      "group": "dtnl",
+      "sort": 17,
+      "reading": "呼读音 te（阴平）。",
+      "example_char": "兔",
+      "example_pinyin": "tù",
+      "example_word": "兔子 tù zi",
+      "teaching_notes": "舌尖送气清塞音。呼读时带上单韵母 e。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "te",
+        "tp_female_file": "te1_FV1_MP3.mp3",
+        "tp_male_file": "te1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/dtnl.html",
+            "button": "i_t",
+            "label": "拼读条中的声母 t（如 t-ú-tú）",
+            "note": "内部键 i_t，已按 te1 切取起音。"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 te1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-n",
+      "symbol": "n",
+      "category": "shengmu",
+      "group": "dtnl",
+      "sort": 18,
+      "reading": "呼读音 ne（阴平）。",
+      "example_char": "牛",
+      "example_pinyin": "niú",
+      "example_word": "牛奶 niú nǎi",
+      "teaching_notes": "舌尖鼻音。呼读时带上单韵母 e。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "ne",
+        "tp_female_file": "ne1_FV1_MP3.mp3",
+        "tp_male_file": "ne1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/dtnl.html",
+            "button": "i_n",
+            "label": "拼读条中的声母 n（如 n-ī-nī）",
+            "note": "内部键 i_n，已按 ne1 切取起音。"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 ne1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-l",
+      "symbol": "l",
+      "category": "shengmu",
+      "group": "dtnl",
+      "sort": 19,
+      "reading": "呼读音 le（阴平）。",
+      "example_char": "萝",
+      "example_pinyin": "luó",
+      "example_word": "萝卜 luó bo",
+      "teaching_notes": "舌尖边音。呼读时带上单韵母 e。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "le",
+        "tp_female_file": "le1_FV1_MP3.mp3",
+        "tp_male_file": "le1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/dtnl.html",
+            "button": "i_l",
+            "label": "拼读条中的声母 l（如 l-ì-lì）",
+            "note": "内部键 i_l，已按 le1 切取起音。"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 le1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-g",
+      "symbol": "g",
+      "category": "shengmu",
+      "group": "gkh",
+      "sort": 20,
+      "reading": "呼读音 ge（阴平）。",
+      "example_char": "哥",
+      "example_pinyin": "gē",
+      "example_word": "哥哥 gē ge",
+      "teaching_notes": "舌根不送气清塞音。呼读时带上单韵母 e。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "ge",
+        "tp_female_file": "ge1_FV1_MP3.mp3",
+        "tp_male_file": "ge1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 ge1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-k",
+      "symbol": "k",
+      "category": "shengmu",
+      "group": "gkh",
+      "sort": 21,
+      "reading": "呼读音 ke（阴平）。",
+      "example_char": "可",
+      "example_pinyin": "kě",
+      "example_word": "可乐 kě lè",
+      "teaching_notes": "舌根送气清塞音。呼读时带上单韵母 e。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "ke",
+        "tp_female_file": "ke1_FV1_MP3.mp3",
+        "tp_male_file": "ke1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-h",
+      "symbol": "h",
+      "category": "shengmu",
+      "group": "gkh",
+      "sort": 22,
+      "reading": "呼读音 he（阴平）。",
+      "example_char": "喝",
+      "example_pinyin": "hē",
+      "example_word": "喝水 hē shuǐ",
+      "teaching_notes": "舌根清擦音。呼读时带上单韵母 e。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "he",
+        "tp_female_file": "he1_FV1_MP3.mp3",
+        "tp_male_file": "he1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-j",
+      "symbol": "j",
+      "category": "shengmu",
+      "group": "jqx",
+      "sort": 23,
+      "reading": "呼读音 ji（阴平）。",
+      "example_char": "鸡",
+      "example_pinyin": "jī",
+      "example_word": "母鸡 mǔ jī",
+      "teaching_notes": "舌面不送气清塞擦音。只与 i、ü 或以 i/ü 开头的韵母相拼。后面的 ü 写成 u，仍读 ü，如 ju、jue、juan、jun。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "ji",
+        "tp_female_file": "ji1_FV1_MP3.mp3",
+        "tp_male_file": "ji1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/jqx.html",
+            "button": "w_jiji",
+            "label": "jī jí 积极（源音节 ji1，独立声母尚未切取）"
+          },
+          {
+            "card": "cn/jqx.html",
+            "button": "w_muji",
+            "label": "mǔ jī 母鸡"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 ji1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-q",
+      "symbol": "q",
+      "category": "shengmu",
+      "group": "jqx",
+      "sort": 24,
+      "reading": "呼读音 qi（阴平）。",
+      "example_char": "七",
+      "example_pinyin": "qī",
+      "example_word": "七 qī",
+      "teaching_notes": "舌面送气清塞擦音。只与 i、ü 或以 i/ü 开头的韵母相拼。后面的 ü 写成 u，仍读 ü，如 qu、que、quan、qun。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "qi",
+        "tp_female_file": "qi1_FV1_MP3.mp3",
+        "tp_male_file": "qi1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/jqx.html",
+            "button": "qi1",
+            "label": "qī（源音节 qi1，独立声母尚未切取）"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 qi1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-x",
+      "symbol": "x",
+      "category": "shengmu",
+      "group": "jqx",
+      "sort": 25,
+      "reading": "呼读音 xi（阴平）。",
+      "example_char": "西",
+      "example_pinyin": "xī",
+      "example_word": "西瓜 xī guā",
+      "teaching_notes": "舌面清擦音。只与 i、ü 或以 i/ü 开头的韵母相拼。后面的 ü 写成 u，仍读 ü，如 xu、xue、xuan、xun。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "xi",
+        "tp_female_file": "xi1_FV1_MP3.mp3",
+        "tp_male_file": "xi1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/jqx.html",
+            "button": "xi1",
+            "label": "xī（源音节 xi1，独立声母尚未切取）"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 xi1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-z",
+      "symbol": "z",
+      "category": "shengmu",
+      "group": "zcs",
+      "sort": 26,
+      "reading": "呼读音 zi（阴平）。",
+      "example_char": "字",
+      "example_pinyin": "zì",
+      "example_word": "写字 xiě zì",
+      "teaching_notes": "舌尖前不送气清塞擦音。呼读音就是整体认读 zi，但作为声母还可以与 a、e、u、ai 等韵母拼读（如 za、ze、zu），那些要拼，不能当成整体认读。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "zi",
+        "tp_female_file": "zi1_FV1_MP3.mp3",
+        "tp_male_file": "zi1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-c",
+      "symbol": "c",
+      "category": "shengmu",
+      "group": "zcs",
+      "sort": 27,
+      "reading": "呼读音 ci（阴平）。",
+      "example_char": "词",
+      "example_pinyin": "cí",
+      "example_word": "词语 cí yǔ",
+      "teaching_notes": "舌尖前送气清塞擦音。呼读音就是整体认读 ci；与 a、e、u 等相拼时要拼读（如 ca、ce、cu）。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "ci",
+        "tp_female_file": "ci1_FV1_MP3.mp3",
+        "tp_male_file": "ci1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-s",
+      "symbol": "s",
+      "category": "shengmu",
+      "group": "zcs",
+      "sort": 28,
+      "reading": "呼读音 si（阴平）。",
+      "example_char": "丝",
+      "example_pinyin": "sī",
+      "example_word": "丝线 sī xiàn",
+      "teaching_notes": "舌尖前清擦音。呼读音就是整体认读 si；与 a、e、u 等相拼时要拼读（如 sa、se、su）。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "si",
+        "tp_female_file": "si1_FV1_MP3.mp3",
+        "tp_male_file": "si1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 si1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。盒子子集有 si1，可用于切取。"
+      }
+    },
+    {
+      "id": "zhengti-zi",
+      "symbol": "zi",
+      "category": "zhengti",
+      "group": "zicsi",
+      "sort": 29,
+      "reading": "直接读，不拼。读 zī（阴平）。",
+      "example_char": "字",
+      "example_pinyin": "zì",
+      "example_word": "写字 xiě zì",
+      "teaching_notes": "整体认读音节，不要按 z + i 拼。这里的韵母是舌尖前元音 -i（前），与单韵母 i 不同。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "zi",
+        "tp_female_file": "zi1_FV1_MP3.mp3",
+        "tp_male_file": "zi1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/zcs.html",
+            "button": "zi3",
+            "label": "zǐ"
+          },
+          {
+            "card": "cn/zcs.html",
+            "button": "zi4",
+            "label": "zì"
+          },
+          {
+            "card": "cn/zcs.html",
+            "button": "w_ziji",
+            "label": "zì jǐ 自己"
+          },
+          {
+            "card": "cn/zcs.html",
+            "button": "w_zise",
+            "label": "zǐ sè 紫色"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "zhengti-ci",
+      "symbol": "ci",
+      "category": "zhengti",
+      "group": "zicsi",
+      "sort": 30,
+      "reading": "直接读，不拼。读 cī（阴平）。",
+      "example_char": "词",
+      "example_pinyin": "cí",
+      "example_word": "词语 cí yǔ",
+      "teaching_notes": "整体认读音节，不要按 c + i 拼。韵母是舌尖前元音 -i（前）。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "ci",
+        "tp_female_file": "ci1_FV1_MP3.mp3",
+        "tp_male_file": "ci1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/zcs.html",
+            "button": "ci3",
+            "label": "cǐ"
+          },
+          {
+            "card": "cn/zcs.html",
+            "button": "ci4",
+            "label": "cì"
+          },
+          {
+            "card": "cn/zcs.html",
+            "button": "w_ciyu",
+            "label": "cí yǔ 词语"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "zhengti-si",
+      "symbol": "si",
+      "category": "zhengti",
+      "group": "zicsi",
+      "sort": 31,
+      "reading": "直接读，不拼。读 sī（阴平）。",
+      "example_char": "丝",
+      "example_pinyin": "sī",
+      "example_word": "丝线 sī xiàn",
+      "teaching_notes": "整体认读音节，不要按 s + i 拼。韵母是舌尖前元音 -i（前）。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "si",
+        "tp_female_file": "si1_FV1_MP3.mp3",
+        "tp_male_file": "si1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [
+          {
+            "card": "cn/zcs.html",
+            "button": "si3",
+            "label": "sǐ"
+          },
+          {
+            "card": "cn/zcs.html",
+            "button": "si4",
+            "label": "sì"
+          },
+          {
+            "card": "cn/zcs.html",
+            "button": "w_tusi",
+            "label": "tǔ sī 吐丝"
+          },
+          {
+            "card": "cn/zcs.html",
+            "button": "w_zisi",
+            "label": "zì sī 自私"
+          }
+        ],
+        "gap_reason": "",
+        "notes": "盒子子集已见到 si1_FV1.mp3（本地抽取名可能省略 _MP3 后缀）。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "shengmu-zh",
+      "symbol": "zh",
+      "category": "shengmu",
+      "group": "zhchshr",
+      "sort": 32,
+      "reading": "呼读音 zhi（阴平）。",
+      "example_char": "知",
+      "example_pinyin": "zhī",
+      "example_word": "蜘蛛 zhī zhū",
+      "teaching_notes": "舌尖后不送气清塞擦音。呼读音就是整体认读 zhi；与 a、e、u、ao 等相拼时要拼读（如 zha、zhe、zhu）。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "zhi",
+        "tp_female_file": "zhi1_FV1_MP3.mp3",
+        "tp_male_file": "zhi1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-ch",
+      "symbol": "ch",
+      "category": "shengmu",
+      "group": "zhchshr",
+      "sort": 33,
+      "reading": "呼读音 chi（阴平）。",
+      "example_char": "吃",
+      "example_pinyin": "chī",
+      "example_word": "吃饭 chī fàn",
+      "teaching_notes": "舌尖后送气清塞擦音。呼读音就是整体认读 chi；与 a、e、u 等相拼时要拼读（如 cha、che、chu）。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "chi",
+        "tp_female_file": "chi1_FV1_MP3.mp3",
+        "tp_male_file": "chi1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-sh",
+      "symbol": "sh",
+      "category": "shengmu",
+      "group": "zhchshr",
+      "sort": 34,
+      "reading": "呼读音 shi（阴平）。",
+      "example_char": "师",
+      "example_pinyin": "shī",
+      "example_word": "老师 lǎo shī",
+      "teaching_notes": "舌尖后清擦音。呼读音就是整体认读 shi；与 a、e、u 等相拼时要拼读（如 sha、she、shu）。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "shi",
+        "tp_female_file": "shi1_FV1_MP3.mp3",
+        "tp_male_file": "shi1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "shengmu-r",
+      "symbol": "r",
+      "category": "shengmu",
+      "group": "zhchshr",
+      "sort": 35,
+      "reading": "呼读音 ri（阴平）。",
+      "example_char": "日",
+      "example_pinyin": "rì",
+      "example_word": "日出 rì chū",
+      "teaching_notes": "舌尖后浊擦音。呼读音就是整体认读 ri；与 e、u、ao 等相拼时要拼读（如 re、ru、rao）。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_onset",
+        "tp_base": "ri",
+        "tp_female_file": "ri1_FV1_MP3.mp3",
+        "tp_male_file": "ri1_MV2_MP3.mp3",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "独立声母由同说话人呼读音节阴平（第一声）切取起音：ffmpeg atrim=0:0.24，再 afade st=0.16 d=0.08。切取后只做静态增益到约 −18 LUFS，192k 重编码；不变速、不做 EQ 或动态处理。"
+      }
+    },
+    {
+      "id": "zhengti-zhi",
+      "symbol": "zhi",
+      "category": "zhengti",
+      "group": "zhchshri",
+      "sort": 36,
+      "reading": "直接读，不拼。读 zhī（阴平）。",
+      "example_char": "知",
+      "example_pinyin": "zhī",
+      "example_word": "知识 zhī shi",
+      "teaching_notes": "整体认读音节，不要按 zh + i 拼。这里的韵母是舌尖后元音 -i（后），与单韵母 i 不同。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "zhi",
+        "tp_female_file": "zhi1_FV1_MP3.mp3",
+        "tp_male_file": "zhi1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "zhengti-chi",
+      "symbol": "chi",
+      "category": "zhengti",
+      "group": "zhchshri",
+      "sort": 37,
+      "reading": "直接读，不拼。读 chī（阴平）。",
+      "example_char": "吃",
+      "example_pinyin": "chī",
+      "example_word": "吃饭 chī fàn",
+      "teaching_notes": "整体认读音节，不要按 ch + i 拼。韵母是舌尖后元音 -i（后）。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "chi",
+        "tp_female_file": "chi1_FV1_MP3.mp3",
+        "tp_male_file": "chi1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "zhengti-shi",
+      "symbol": "shi",
+      "category": "zhengti",
+      "group": "zhchshri",
+      "sort": 38,
+      "reading": "直接读，不拼。读 shī（阴平）。",
+      "example_char": "师",
+      "example_pinyin": "shī",
+      "example_word": "老师 lǎo shī",
+      "teaching_notes": "整体认读音节，不要按 sh + i 拼。韵母是舌尖后元音 -i（后）。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "shi",
+        "tp_female_file": "shi1_FV1_MP3.mp3",
+        "tp_male_file": "shi1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "zhengti-ri",
+      "symbol": "ri",
+      "category": "zhengti",
+      "group": "zhchshri",
+      "sort": 39,
+      "reading": "直接读，不拼。读 rī（阴平）。",
+      "example_char": "日",
+      "example_pinyin": "rì",
+      "example_word": "日出 rì chū",
+      "teaching_notes": "整体认读音节，不要按 r + i 拼。韵母是舌尖后元音 -i（后）。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "ri",
+        "tp_female_file": "ri1_FV1_MP3.mp3",
+        "tp_male_file": "ri1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-ai",
+      "symbol": "ai",
+      "category": "yunmu_fu",
+      "group": "aieiui",
+      "sort": 40,
+      "reading": "读 āi（阴平）。",
+      "example_char": "爱",
+      "example_pinyin": "ài",
+      "example_word": "爱 ài",
+      "teaching_notes": "开口复韵母。可独立成音节（如 哀、爱）。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "ai",
+        "tp_female_file": "ai1_FV1_MP3.mp3",
+        "tp_male_file": "ai1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-ei",
+      "symbol": "ei",
+      "category": "yunmu_fu",
+      "group": "aieiui",
+      "sort": 41,
+      "reading": "读 ēi（阴平）。",
+      "example_char": "飞",
+      "example_pinyin": "fēi",
+      "example_word": "飞机 fēi jī",
+      "teaching_notes": "可独立成音节。注意与 ê 不同。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "ei",
+        "tp_female_file": "ei1_FV1_MP3.mp3",
+        "tp_male_file": "ei1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-ui",
+      "symbol": "ui",
+      "category": "yunmu_fu",
+      "group": "aieiui",
+      "sort": 42,
+      "reading": "省略式。呼读 wēi（阴平）。",
+      "example_char": "水",
+      "example_pinyin": "shuǐ",
+      "example_word": "水杯 shuǐ bēi",
+      "teaching_notes": "uei 的省略式：前面有声母时写成 ui（如 shui、gui、dui），零声母写成 wei。调号标在后一个元音上（如 shuǐ，不标 shǔi）。库内示范文件用 wei。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "wei",
+        "tp_female_file": "wei1_FV1_MP3.mp3",
+        "tp_male_file": "wei1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 ui，Tone Perfect 文件名为 wei（零声母写法）。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-ao",
+      "symbol": "ao",
+      "category": "yunmu_fu",
+      "group": "aouiu",
+      "sort": 43,
+      "reading": "读 āo（阴平）。",
+      "example_char": "高",
+      "example_pinyin": "gāo",
+      "example_word": "高 gāo",
+      "teaching_notes": "可独立成音节（如 熬、袄、傲）。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "ao",
+        "tp_female_file": "ao1_FV1_MP3.mp3",
+        "tp_male_file": "ao1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-ou",
+      "symbol": "ou",
+      "category": "yunmu_fu",
+      "group": "aouiu",
+      "sort": 44,
+      "reading": "读 ōu（阴平）。",
+      "example_char": "豆",
+      "example_pinyin": "dòu",
+      "example_word": "豆子 dòu zi",
+      "teaching_notes": "可独立成音节。与 iu（iou 的省略式）不同：ou 是单元口型滑动到 u；iu 是 i 开头。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "ou",
+        "tp_female_file": "ou1_FV1_MP3.mp3",
+        "tp_male_file": "ou1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-iu",
+      "symbol": "iu",
+      "category": "yunmu_fu",
+      "group": "aouiu",
+      "sort": 45,
+      "reading": "省略式。呼读 yōu（阴平）。",
+      "example_char": "游",
+      "example_pinyin": "yóu",
+      "example_word": "游泳 yóu yǒng",
+      "teaching_notes": "iou 的省略式：前面有声母时写成 iu（如 liu、jiu、qiu），零声母写成 you。调号标在后一个元音上（如 liú，不标 liū 的 i）。库内示范文件用 you。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "you",
+        "tp_female_file": "you1_FV1_MP3.mp3",
+        "tp_male_file": "you1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 iu，Tone Perfect 文件名为 you（零声母写法）。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-ie",
+      "symbol": "ie",
+      "category": "yunmu_fu",
+      "group": "ieueer",
+      "sort": 46,
+      "reading": "读 iē（阴平），听感接近 yē。",
+      "example_char": "叶",
+      "example_pinyin": "yè",
+      "example_word": "叶子 yè zi",
+      "teaching_notes": "前面有声母时写 ie（如 bie、jie、xie）。零声母写成 ye，即整体认读 ye，直接读、不拼。库内示范文件用 ye。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "ye",
+        "tp_female_file": "ye1_FV1_MP3.mp3",
+        "tp_male_file": "ye1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 ie，Tone Perfect 无 ie 文件名，使用零声母 ye。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-üe",
+      "symbol": "üe",
+      "category": "yunmu_fu",
+      "group": "ieueer",
+      "sort": 47,
+      "reading": "读 üē（阴平），听感接近 yuē。",
+      "example_char": "月",
+      "example_pinyin": "yuè",
+      "example_word": "月亮 yuè liang",
+      "teaching_notes": "符号写 üe，不写 ve。n、l 后仍写 nüe、lüe。j q x 后写成 jue、que、xue，两点去掉，仍读 üe。零声母写成 yue，即整体认读 yue。库内示范文件用 yue；j/q/x 后的音节文件是 jue/que/xue，不是 jve。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "yue",
+        "tp_female_file": "yue1_FV1_MP3.mp3",
+        "tp_male_file": "yue1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 üe，Tone Perfect 文件名为 yue。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-er",
+      "symbol": "er",
+      "category": "yunmu_fu",
+      "group": "ieueer",
+      "sort": 48,
+      "reading": "读 ēr（阴平）。",
+      "example_char": "耳",
+      "example_pinyin": "ěr",
+      "example_word": "耳朵 ěr duo",
+      "teaching_notes": "小学主表把 er 放在复韵母里教；在 39 韵母计法中 er 通常归入单韵母（卷舌元音）。只作韵母或独立音节，不与声母相拼（「而、耳、二」等）。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "er",
+        "tp_female_file": "er1_FV1_MP3.mp3",
+        "tp_male_file": "er1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "zhengti-ye",
+      "symbol": "ye",
+      "category": "zhengti",
+      "group": "yeyue",
+      "sort": 49,
+      "reading": "直接读，不拼。读 yē（阴平）。",
+      "example_char": "叶",
+      "example_pinyin": "yè",
+      "example_word": "叶子 yè zi",
+      "teaching_notes": "ie 的零声母写法。与韵母 ie 同音，教学上作为整体认读单独认。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "ye",
+        "tp_female_file": "ye1_FV1_MP3.mp3",
+        "tp_male_file": "ye1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "zhengti-yue",
+      "symbol": "yue",
+      "category": "zhengti",
+      "group": "yeyue",
+      "sort": 50,
+      "reading": "直接读，不拼。读 yuē（阴平）。",
+      "example_char": "月",
+      "example_pinyin": "yuè",
+      "example_word": "月亮 yuè liang",
+      "teaching_notes": "üe 的零声母写法。与韵母 üe 同音，教学上作为整体认读单独认。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "yue",
+        "tp_female_file": "yue1_FV1_MP3.mp3",
+        "tp_male_file": "yue1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-an",
+      "symbol": "an",
+      "category": "yunmu_qianbi",
+      "group": "qianbi",
+      "sort": 51,
+      "reading": "读 ān（阴平）。",
+      "example_char": "安",
+      "example_pinyin": "ān",
+      "example_word": "安全 ān quán",
+      "teaching_notes": "可独立成音节。与后鼻音 ang 相对，韵尾是 n 不是 ng。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "an",
+        "tp_female_file": "an1_FV1_MP3.mp3",
+        "tp_male_file": "an1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-en",
+      "symbol": "en",
+      "category": "yunmu_qianbi",
+      "group": "qianbi",
+      "sort": 52,
+      "reading": "读 ēn（阴平）。",
+      "example_char": "恩",
+      "example_pinyin": "ēn",
+      "example_word": "恩 ēn",
+      "teaching_notes": "可独立成音节。与后鼻音 eng 相对。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "en",
+        "tp_female_file": "en1_FV1_MP3.mp3",
+        "tp_male_file": "en1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-in",
+      "symbol": "in",
+      "category": "yunmu_qianbi",
+      "group": "qianbi",
+      "sort": 53,
+      "reading": "读 yīn（阴平）。",
+      "example_char": "因",
+      "example_pinyin": "yīn",
+      "example_word": "因为 yīn wèi",
+      "teaching_notes": "前面有声母时写 in（如 bin、jin、xin）。零声母写成 yin，即整体认读 yin。库内示范文件用 yin。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "yin",
+        "tp_female_file": "yin1_FV1_MP3.mp3",
+        "tp_male_file": "yin1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 in，Tone Perfect 文件名为 yin。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-un",
+      "symbol": "un",
+      "category": "yunmu_qianbi",
+      "group": "qianbi",
+      "sort": 54,
+      "reading": "省略式。呼读 wēn（阴平）。",
+      "example_char": "温",
+      "example_pinyin": "wēn",
+      "example_word": "温暖 wēn nuǎn",
+      "teaching_notes": "uen 的省略式：前面有声母时写成 un（如 lun、chun、dun），零声母写成 wen。不要与 ün（yun）混淆。j q x 后的 un 实际是 ün（jun/qun/xun）。库内示范文件用 wen。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "wen",
+        "tp_female_file": "wen1_FV1_MP3.mp3",
+        "tp_male_file": "wen1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 un（uen 的省略），Tone Perfect 文件名为 wen。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-ün",
+      "symbol": "ün",
+      "category": "yunmu_qianbi",
+      "group": "qianbi",
+      "sort": 55,
+      "reading": "读 yūn（阴平）。",
+      "example_char": "云",
+      "example_pinyin": "yún",
+      "example_word": "白云 bái yún",
+      "teaching_notes": "符号写 ün。j q x 后写成 jun、qun、xun，两点去掉，仍读 ün。零声母写成 yun，即整体认读 yun。库内示范文件用 yun。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "yun",
+        "tp_female_file": "yun1_FV1_MP3.mp3",
+        "tp_male_file": "yun1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 ün，Tone Perfect 文件名为 yun。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "zhengti-yuan",
+      "symbol": "yuan",
+      "category": "zhengti",
+      "group": "yuanyinyun",
+      "sort": 56,
+      "reading": "直接读，不拼。读 yuān（阴平）。",
+      "example_char": "圆",
+      "example_pinyin": "yuán",
+      "example_word": "公园 gōng yuán",
+      "teaching_notes": "üan 的零声母写法。与补充韵母 üan 同音。j q x 后写成 juan、quan、xuan。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "yuan",
+        "tp_female_file": "yuan1_FV1_MP3.mp3",
+        "tp_male_file": "yuan1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "zhengti-yin",
+      "symbol": "yin",
+      "category": "zhengti",
+      "group": "yuanyinyun",
+      "sort": 57,
+      "reading": "直接读，不拼。读 yīn（阴平）。",
+      "example_char": "因",
+      "example_pinyin": "yīn",
+      "example_word": "因为 yīn wèi",
+      "teaching_notes": "in 的零声母写法。与韵母 in 同音。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "yin",
+        "tp_female_file": "yin1_FV1_MP3.mp3",
+        "tp_male_file": "yin1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "zhengti-yun",
+      "symbol": "yun",
+      "category": "zhengti",
+      "group": "yuanyinyun",
+      "sort": 58,
+      "reading": "直接读，不拼。读 yūn（阴平）。",
+      "example_char": "云",
+      "example_pinyin": "yún",
+      "example_word": "白云 bái yún",
+      "teaching_notes": "ün 的零声母写法。与韵母 ün 同音。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "yun",
+        "tp_female_file": "yun1_FV1_MP3.mp3",
+        "tp_male_file": "yun1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-ang",
+      "symbol": "ang",
+      "category": "yunmu_houbi",
+      "group": "houbi",
+      "sort": 59,
+      "reading": "读 āng（阴平）。",
+      "example_char": "帮",
+      "example_pinyin": "bāng",
+      "example_word": "帮忙 bāng máng",
+      "teaching_notes": "可独立成音节。韵尾是 ng，与前鼻音 an 相对。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "ang",
+        "tp_female_file": "ang1_FV1_MP3.mp3",
+        "tp_male_file": "ang1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-eng",
+      "symbol": "eng",
+      "category": "yunmu_houbi",
+      "group": "houbi",
+      "sort": 60,
+      "reading": "读 ēng（阴平）。",
+      "example_char": "风",
+      "example_pinyin": "fēng",
+      "example_word": "风筝 fēng zheng",
+      "teaching_notes": "可独立成音节。与前鼻音 en 相对。不要与 ueng（weng）混淆。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "eng",
+        "tp_female_file": "eng1_FV1_MP3.mp3",
+        "tp_male_file": "eng1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-ing",
+      "symbol": "ing",
+      "category": "yunmu_houbi",
+      "group": "houbi",
+      "sort": 61,
+      "reading": "读 yīng（阴平）。",
+      "example_char": "英",
+      "example_pinyin": "yīng",
+      "example_word": "老鹰 lǎo yīng",
+      "teaching_notes": "前面有声母时写 ing（如 bing、jing、xing）。零声母写成 ying，即整体认读 ying。库内示范文件用 ying。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "ying",
+        "tp_female_file": "ying1_FV1_MP3.mp3",
+        "tp_male_file": "ying1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 ing，Tone Perfect 文件名为 ying。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-ong",
+      "symbol": "ong",
+      "category": "yunmu_houbi",
+      "group": "houbi",
+      "sort": 62,
+      "reading": "读 ong（阴平）。口型略圆，韵尾是 ng。",
+      "example_char": "东",
+      "example_pinyin": "dōng",
+      "example_word": "东西 dōng xi",
+      "teaching_notes": "普通话里 ong 不能独立成音节，必须跟在声母后面（如 dong、gong、zhong）。零声母位置上对应的是韵母 ueng（音节 weng），二者不是同一个韵母，不能拿 weng 代替 ong 的读音。",
+      "audio": {
+        "status": "derived",
+        "method": "cut_rhyme",
+        "tp_base": "dong",
+        "tp_female_file": "dong1_FV1_MP3.mp3",
+        "tp_male_file": "dong1_MV2_MP3.mp3",
+        "tones_available": [
+          1
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "普通话没有零声母 ong 音节，Tone Perfect 也没有 ong 文件。孤立读音从同说话人 dong1 切去声母 d，得到韵母 ong。不要用 weng 代替。制作后要听切分是否干净，不干净再另录。本条查阅只做阴平；四声对照可用 dong 等音节，不作为本条音频。"
+      }
+    },
+    {
+      "id": "zhengti-ying",
+      "symbol": "ying",
+      "category": "zhengti",
+      "group": "ying",
+      "sort": 63,
+      "reading": "直接读，不拼。读 yīng（阴平）。",
+      "example_char": "英",
+      "example_pinyin": "yīng",
+      "example_word": "老鹰 lǎo yīng",
+      "teaching_notes": "ing 的零声母写法。与韵母 ing 同音。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "ying",
+        "tp_female_file": "ying1_FV1_MP3.mp3",
+        "tp_male_file": "ying1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-extra-ê",
+      "symbol": "ê",
+      "category": "yunmu_extra",
+      "group": "extra",
+      "sort": 64,
+      "reading": "读 ê（口型比 e 更开，近「欸」）。查阅默认用阴平。",
+      "example_char": "欸",
+      "example_pinyin": "ê",
+      "example_word": "欸 ê",
+      "teaching_notes": "《汉语拼音方案》单韵母，小学主表不单独教，多见于叹词「欸」。不要写成 e，也不要与 ei 混淆。",
+      "audio": {
+        "status": "gap",
+        "method": "gap",
+        "tp_base": "",
+        "tp_female_file": "",
+        "tp_male_file": "",
+        "tones_available": [],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "Tone Perfect 约 410 个音节清单不含 ê（[ɛ]）。",
+        "notes": "补充表保留此条，便于查阅《汉语拼音方案》。暂不另录，也不要用 e 或 ei 代替。页面上可以不放播放键。"
+      }
+    },
+    {
+      "id": "yunmu-extra-ia",
+      "symbol": "ia",
+      "category": "yunmu_extra",
+      "group": "extra",
+      "sort": 65,
+      "reading": "读 yā（阴平）。",
+      "example_char": "牙",
+      "example_pinyin": "yá",
+      "example_word": "牙齿 yá chǐ",
+      "teaching_notes": "小学常作为 i + a 的拼读组合出现，不在 24 韵母主表单列。前面有声母时写 ia（如 jia、xia、lia）；零声母写成 ya。库内示范文件用 ya。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "ya",
+        "tp_female_file": "ya1_FV1_MP3.mp3",
+        "tp_male_file": "ya1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 ia，Tone Perfect 文件名为 ya。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-extra-iao",
+      "symbol": "iao",
+      "category": "yunmu_extra",
+      "group": "extra",
+      "sort": 66,
+      "reading": "读 yāo（阴平）。",
+      "example_char": "鸟",
+      "example_pinyin": "niǎo",
+      "example_word": "小鸟 xiǎo niǎo",
+      "teaching_notes": "小学常作为 i + ao 的拼读组合。有声母时写 iao（如 biao、jiao、xiao）；零声母写成 yao。库内示范文件用 yao。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "yao",
+        "tp_female_file": "yao1_FV1_MP3.mp3",
+        "tp_male_file": "yao1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 iao，Tone Perfect 文件名为 yao。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-extra-ian",
+      "symbol": "ian",
+      "category": "yunmu_extra",
+      "group": "extra",
+      "sort": 67,
+      "reading": "读 yān（阴平）。",
+      "example_char": "天",
+      "example_pinyin": "tiān",
+      "example_word": "天气 tiān qì",
+      "teaching_notes": "小学常作为 i + an 的拼读组合。有声母时写 ian（如 bian、jian、tian）；零声母写成 yan。实际音色接近 ian [iɛn]，不是 i+ān 的生硬相加。库内示范文件用 yan。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "yan",
+        "tp_female_file": "yan1_FV1_MP3.mp3",
+        "tp_male_file": "yan1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 ian，Tone Perfect 文件名为 yan。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-extra-iang",
+      "symbol": "iang",
+      "category": "yunmu_extra",
+      "group": "extra",
+      "sort": 68,
+      "reading": "读 yāng（阴平）。",
+      "example_char": "羊",
+      "example_pinyin": "yáng",
+      "example_word": "山羊 shān yáng",
+      "teaching_notes": "小学常作为 i + ang 的拼读组合。有声母时写 iang（如 liang、jiang、xiang）；零声母写成 yang。库内示范文件用 yang。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "yang",
+        "tp_female_file": "yang1_FV1_MP3.mp3",
+        "tp_male_file": "yang1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 iang，Tone Perfect 文件名为 yang。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-extra-iong",
+      "symbol": "iong",
+      "category": "yunmu_extra",
+      "group": "extra",
+      "sort": 69,
+      "reading": "读 yōng（阴平）。",
+      "example_char": "熊",
+      "example_pinyin": "xióng",
+      "example_word": "熊猫 xióng māo",
+      "teaching_notes": "小学常作为 i + ong 的拼读组合。有声母时写 iong（如 jiong、qiong、xiong）；零声母写成 yong。库内示范文件用 yong。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "yong",
+        "tp_female_file": "yong1_FV1_MP3.mp3",
+        "tp_male_file": "yong1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 iong，Tone Perfect 文件名为 yong。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-extra-ua",
+      "symbol": "ua",
+      "category": "yunmu_extra",
+      "group": "extra",
+      "sort": 70,
+      "reading": "读 wā（阴平）。",
+      "example_char": "蛙",
+      "example_pinyin": "wā",
+      "example_word": "青蛙 qīng wā",
+      "teaching_notes": "小学常作为 u + a 的拼读组合。有声母时写 ua（如 gua、hua、zhua）；零声母写成 wa。库内示范文件用 wa。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "wa",
+        "tp_female_file": "wa1_FV1_MP3.mp3",
+        "tp_male_file": "wa1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 ua，Tone Perfect 文件名为 wa。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-extra-uo",
+      "symbol": "uo",
+      "category": "yunmu_extra",
+      "group": "extra",
+      "sort": 71,
+      "reading": "读 wō（阴平）。",
+      "example_char": "桌",
+      "example_pinyin": "zhuō",
+      "example_word": "桌子 zhuō zi",
+      "teaching_notes": "小学常作为 u + o 的拼读组合。有声母时写 uo（如 duo、guo、shuo）；零声母写成 wo。bo、po、mo、fo 里的 o 历史上接近 uo，但书面仍写 o，不要把 bo 写成 buo。库内示范文件用 wo。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "wo",
+        "tp_female_file": "wo1_FV1_MP3.mp3",
+        "tp_male_file": "wo1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 uo，Tone Perfect 文件名为 wo。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-extra-uai",
+      "symbol": "uai",
+      "category": "yunmu_extra",
+      "group": "extra",
+      "sort": 72,
+      "reading": "读 wāi（阴平）。",
+      "example_char": "外",
+      "example_pinyin": "wài",
+      "example_word": "外面 wài miàn",
+      "teaching_notes": "小学常作为 u + ai 的拼读组合。有声母时写 uai（如 guai、huai、shuai）；零声母写成 wai。库内示范文件用 wai。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "wai",
+        "tp_female_file": "wai1_FV1_MP3.mp3",
+        "tp_male_file": "wai1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 uai，Tone Perfect 文件名为 wai。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-extra-uan",
+      "symbol": "uan",
+      "category": "yunmu_extra",
+      "group": "extra",
+      "sort": 73,
+      "reading": "读 wān（阴平）。",
+      "example_char": "弯",
+      "example_pinyin": "wān",
+      "example_word": "弯腰 wān yāo",
+      "teaching_notes": "小学常作为 u + an 的拼读组合。有声母时写 uan（如 duan、huan、zhuan）；零声母写成 wan。不要与 üan（yuan）混淆。j q x 后的 uan 实际是 üan。库内示范文件用 wan。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "wan",
+        "tp_female_file": "wan1_FV1_MP3.mp3",
+        "tp_male_file": "wan1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 uan，Tone Perfect 文件名为 wan。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-extra-uang",
+      "symbol": "uang",
+      "category": "yunmu_extra",
+      "group": "extra",
+      "sort": 74,
+      "reading": "读 wāng（阴平）。",
+      "example_char": "光",
+      "example_pinyin": "guāng",
+      "example_word": "阳光 yáng guāng",
+      "teaching_notes": "小学常作为 u + ang 的拼读组合。有声母时写 uang（如 guang、huang、chuang）；零声母写成 wang。库内示范文件用 wang。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "wang",
+        "tp_female_file": "wang1_FV1_MP3.mp3",
+        "tp_male_file": "wang1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 uang，Tone Perfect 文件名为 wang。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-extra-ueng",
+      "symbol": "ueng",
+      "category": "yunmu_extra",
+      "group": "extra",
+      "sort": 75,
+      "reading": "读 wēng（阴平）。",
+      "example_char": "嗡",
+      "example_pinyin": "wēng",
+      "example_word": "嗡嗡 wēng wēng",
+      "teaching_notes": "只用于零声母，书面写成 weng，不与其他声母相拼。声母后同一部位写 ong（如 dong、gong），不要把 ong 读成 weng。库内示范文件用 weng。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "weng",
+        "tp_female_file": "weng1_FV1_MP3.mp3",
+        "tp_male_file": "weng1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 ueng，Tone Perfect 文件名为 weng。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    },
+    {
+      "id": "yunmu-extra-üan",
+      "symbol": "üan",
+      "category": "yunmu_extra",
+      "group": "extra",
+      "sort": 76,
+      "reading": "读 yuān（阴平）。",
+      "example_char": "圆",
+      "example_pinyin": "yuán",
+      "example_word": "公园 gōng yuán",
+      "teaching_notes": "符号写 üan。j q x 后写成 juan、quan、xuan，两点去掉，仍读 üan。零声母写成 yuan，即整体认读 yuan。库内示范文件用 yuan。",
+      "audio": {
+        "status": "available",
+        "method": "direct",
+        "tp_base": "yuan",
+        "tp_female_file": "yuan1_FV1_MP3.mp3",
+        "tp_male_file": "yuan1_MV2_MP3.mp3",
+        "tones_available": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "neutral_tone": false,
+        "reuse_from_cards": [],
+        "gap_reason": "",
+        "notes": "教学符号是 üan，Tone Perfect 文件名为 yuan。库中有对应音节，直接使用阴平（第一声）作为查阅库默认读法；四声均可另备。仅做静态增益到约 −18 LUFS，192k 重编码。"
+      }
+    }
+  ]
+}

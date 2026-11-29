@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#e4edf7">
+<title>Word Bank · Hello Duang</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="lexicon.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><span class="sun"></span><span class="sky"></span><span class="pool"></span></div>
+<a class="skip" href="#lex-stage">跳到 Word Bank</a>
+
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../cards/index.html">Hello Duang</a>
+    <nav class="menu" aria-label="目录">
+      <a href="../index.html">首页</a>
+      <a href="../preview/castle/">城堡</a>
+      <a href="lexicon.html" aria-current="page">Word Bank</a>
+      <a href="../cn/pinyin.html">语文</a>
+      <a href="../math/">数学</a>
+      <a href="../cards/index.html">目录</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page lex-page" id="top">
+  <header class="lex-head">
+    <div class="lex-head-copy">
+      <h1>Word Bank</h1>
+      <p class="lede">按字母 A–Z 查找全部 203 个英语单词，轻点卡片翻看中文和例句，点播放键听单词和例句发音。</p>
+      <div class="lex-facts">
+        <span>共 <strong data-total-all>203</strong> 个单词</span>
+        <span>A–Z 字母导航</span>
+        <span class="lex-progress-text" data-progress data-total="203">已听 0 / 203</span>
+      </div>
+      <div class="lex-meter-row">
+        <div class="meter" data-meter role="progressbar" aria-valuemin="0" aria-valuemax="203" aria-valuenow="0" aria-label="Word Bank 已听进度"><span></span></div>
+        <span class="lex-local-note">进度只记在这台设备</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="lex-controls" aria-label="搜索单词">
+    <div class="lex-search glass" role="search">
+      <svg class="lex-search-ico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+        <circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M13.6 13.6 17.5 17.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <label class="sr" for="lex-search-input">搜索全部 203 个英语单词（支持英文、中文或拼音）</label>
+      <input
+        id="lex-search-input"
+        class="lex-search-input"
+        type="search"
+        inputmode="search"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="搜索英文、中文或拼音（如 apple、苹果、pingguo）"
+      >
+      <button id="lex-search-clear" class="lex-search-clear" type="button" aria-label="清空搜索" hidden>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <div id="lex-stage" class="lex-stage">
+    <section id="lex-search-results" class="lex-search-results" aria-label="搜索结果" hidden>
+      <div class="lex-results-bar">
+        <p id="lex-results-summary" class="lex-results-summary"></p>
+        <button id="lex-results-reset" class="lex-text-btn" type="button">返回 A–Z 词表</button>
+      </div>
+      <div id="lex-results-grid" class="lex-grid"></div>
+      <div id="lex-results-empty" class="lex-empty glass" hidden>
+        <p class="lex-empty-title">没有找到匹配的单词</p>
+        <p class="lex-empty-sub">试试输入英文单词、中文意思，或不带声调的拼音。</p>
+        <button id="lex-empty-clear" class="lex-pill-btn" type="button">清空搜索</button>
+      </div>
+    </section>
+
+    <section id="lex-bank" class="lex-panel" aria-label="Word Bank A–Z">
+      <div class="player lex-bank-layout">
+        <nav class="rail lex-az-rail" id="az-rail" aria-label="Word Bank 字母导航"></nav>
+        <div class="sheets lex-sheets" id="az-sheets">
+          <div class="lex-loading glass">正在加载词库…</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="sheet-foot lex-foot">
+    <p>听过的进度仅保存在当前设备。点 <a href="../cards/index.html">点读卡目录</a> 查看更多内容。</p>
+  </footer>
+</main>
+
+<p class="sr" id="live" aria-live="polite"></p>
+<script src="lexicon.js"></script>
+</body>
+</html>

@@ -7,20 +7,62 @@
 <meta name="theme-color" content="#e4edf7">
 <title>Hello Duang</title>
 <link rel="stylesheet" href="../assets/site.css">
+<style>
+@media (min-width: 700px) {
+  .subjects.subjects-3 { grid-template-columns: repeat(3, 1fr); }
+}
+.mark-art {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 0 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(22, 34, 51, 0.08);
+}
+.lesson.feature .mark-art {
+  margin: 0;
+}
+.mark-art img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.lesson.is-soon {
+  opacity: 0.72;
+  cursor: default;
+}
+.lesson.is-soon:hover {
+  transform: none;
+}
+.lesson.is-soon .tag {
+  background: rgba(22, 34, 51, 0.08);
+  color: var(--ink-soft);
+}
+.lesson-num {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+</style>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><span class="sun"></span><span class="sky"></span><span class="pool"></span></div>
-<a class="skip" href="#english">跳到课程</a>
+<a class="skip" href="#english">跳到目录内容</a>
 <header class="topbar">
   <div class="bar">
-    <a class="brand" href="#top">点读卡</a>
+    <a class="brand" href="#top">Hello Duang</a>
     <nav class="menu" aria-label="目录">
       <a href="../index.html">首页</a>
       <a href="../preview/castle/">城堡</a>
       <a href="#english">English</a>
       <a href="#chinese">语文</a>
-      <a href="../eng/wordbank_az.html">Word Bank</a>
-      <a href="../eng/home100.html">主题词</a>
+      <a href="#math">数学</a>
       <a href="#about">关于</a>
     </nav>
   </div>
@@ -29,26 +71,26 @@
   <header class="hero">
     <div class="hero-top">
       <div class="hero-copy">
-        <h1>点开就能<span class="accent">听</span>。</h1>
-        <p class="lede">英语单词、英文故事、语文拼音，收在一起。点一张，打开就能跟读。</p>
+        <h1>点开就能<span class="accent">听</span>，也能<span class="accent">玩</span>。</h1>
+        <p class="lede">Word Bank、汉语拼音查阅库与数学分与合，收在一起。点开就能查词、跟读发音，也可以动手分一分。</p>
       </div>
-      <a class="btn" href="../eng/wordbank_az.html">开始学习
+      <a class="btn" href="../eng/lexicon.html">打开 Word Bank
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
     </div>
     <section class="resume glass reveal" aria-labelledby="resume-title">
       <div class="resume-copy">
-        <h2 id="resume-title">继续学习</h2>
-        <p class="resume-detail" data-resume-detail>还没听过。103 个单词，从字母 A 开始。</p>
-        <div class="meter" data-meter role="progressbar" aria-valuemin="0" aria-valuemax="103" aria-valuenow="0" aria-label="已听进度"><span></span></div>
-        <p class="resume-stat"><span data-progress data-total="103">已听 0 / 103</span></p>
-        <a class="go" data-resume href="../eng/wordbank_az.html#LA">
+        <h2 id="resume-title">继续听词</h2>
+        <p class="resume-detail" data-resume-detail>还没听过。Word Bank 共 203 个单词，从字母 A 开始。</p>
+        <div class="meter" data-meter role="progressbar" aria-valuemin="0" aria-valuemax="203" aria-valuenow="0" aria-label="已听进度"><span></span></div>
+        <p class="resume-stat"><span data-progress data-total="203">已听 0 / 203</span></p>
+        <a class="go" data-resume href="../eng/lexicon.html#LA">
           <span data-resume-label>从 A 开始</span>
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
       </div>
-      <article class="word compact inset" data-word="seal" data-letter="S" data-n="eng/wordbank_az_audio/seal_n.mp3" data-s="eng/wordbank_az_audio/seal_s.mp3">
-        <button class="art has-img" type="button" data-rate="n" aria-label="播放 seal，正常语速">
+      <article class="word compact inset" data-word="seal" data-letter="S" data-n="../eng/wordbank_az_audio/seal_n.mp3">
+        <button class="art has-img" type="button" data-rate="n" aria-label="播放 seal">
           <img src="../eng/wordbank_az_img/seal.png" alt="" width="320" height="320">
         </button>
         <div class="copy">
@@ -57,29 +99,29 @@
           <p class="zh"><span class="zh-text">海豹</span></p>
           <p class="oops">再点一次</p>
         </div>
-        <div class="plays">
-          <button class="play play-n" type="button" data-rate="n" aria-label="正常语速播放 seal">
+        <div class="plays" style="grid-template-columns: 1fr;">
+          <button class="play play-n" type="button" data-rate="n" aria-label="播放 seal">
             <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.2 1.2v9.6L10.6 6z" fill="currentColor"/></svg>
             <span class="bars" hidden><i></i><i></i><i></i></span>
-            <span>正常</span>
-          </button>
-          <button class="play play-s" type="button" data-rate="s" aria-label="慢速播放 seal">
-            <span class="bars" hidden><i></i><i></i><i></i></span>
-            <span>慢速</span>
+            <span>听发音</span>
           </button>
         </div>
       </article>
     </section>
   </header>
 
-  <div class="subjects glass reveal">
+  <div class="subjects subjects-3 glass reveal">
     <a href="#english">
-      <span><strong>English</strong><small>单词、故事、总复习</small></span>
-      <em data-eng-count>7 课</em>
+      <span><strong>English</strong><small>203 个单词 · A–Z 查词与例句</small></span>
+      <em data-eng-count>Word Bank</em>
     </a>
     <a href="#chinese">
-      <span><strong>语文</strong><small>拼音点读</small></span>
-      <em data-cn-count>4 课</em>
+      <span><strong>语文</strong><small>声母、韵母与整体认读</small></span>
+      <em data-cn-count>76 项拼音</em>
+    </a>
+    <a href="#math">
+      <span><strong>数学</strong><small>分与合 · 7 个栏目</small></span>
+      <em data-math-count>7 个栏目</em>
     </a>
   </div>
 
@@ -91,10 +133,14 @@
     <h2 class="sec-h">语文</h2>
     <div class="lessons" id="cn-grid"></div>
   </section>
+  <section class="block" id="math">
+    <h2 class="sec-h">数学</h2>
+    <div class="lessons" id="math-grid"></div>
+  </section>
 
   <footer class="foot" id="about">
     <h2>关于</h2>
-    <p class="lead">Duang · 点读卡目录。打开一课，点一下就能听。听过哪些单词，只记在这台设备上。</p>
+    <p class="lead">Hello Duang · 公开学习目录。点一下就能听，听过和打开过的进度只记在这台设备上。</p>
     <div class="credit">
       <p>拼音音频来自密歇根州立大学 Tone Perfect 普通话声调数据库（Catherine Ryu 及其团队、MSU 图书馆）。</p>
       <p>Catherine Ryu, Mandarin Tone Perception &amp; Production Team, and Michigan State University Libraries. Tone Perfect: Multimodal Database for Mandarin Chinese. <a href="https://tone.lib.msu.edu/" target="_blank" rel="noopener">https://tone.lib.msu.edu/</a></p>
@@ -107,69 +153,338 @@
 </main>
 <p class="sr" id="live" aria-live="polite"></p>
 <script>
-/* 新增卡片：在 CARDS 里加一行。
-   subject: 'eng' | 'cn'
-   kind: 单词 | 故事 | 拼音
-   date: YYYY.MM.DD（英语按新→旧；语文用 order 课序）
-*/
 var CARDS = [
-  { subject: 'eng', kind: '单词', letters: '主题', title: '主题词库 · 100 个单词', preview: '家人 · 身体 · 颜色 · 一天的生活', count: '100 个单词', date: '2026.11.28', href: '../eng/home100.html' },
-  { subject: 'eng', kind: '故事', letters: 'Sail', title: '故事点读 · Sailing Away', preview: 'grow · got · far · long · today · only · keep', count: '7 句', date: '2026.11.20', href: '../eng/sailing_away.html', cover: '#E4D8F0', coverInk: '#3A2654' },
-  { subject: 'eng', kind: '单词', letters: 'Y Z', title: 'Y / Z 单词点读', preview: 'yacht · yogurt · yo-yo · zipper', count: '8 个单词', date: '2026.11.06', href: '../eng/yz.html' },
-  { subject: 'eng', kind: '故事', letters: 'Hurt', title: '故事点读 · If I Get Hurt', preview: 'laugh · hurt · fall · never · better', count: '10 句', date: '2026.11.06', href: '../eng/story_hurt.html' },
-  { subject: 'eng', kind: '单词', letters: 'A–Z', title: 'Word Bank A–Z 总复习点读', preview: '103 个单词 · 下周拼写检查', count: '103 个单词', date: '2026.11.13', href: '../eng/wordbank_az.html', feature: true },
-  { subject: 'eng', kind: '故事', letters: 'Chase 1', title: '故事点读 · Chase Loves to Play 1', preview: '长音 a · gray · bay · sail · mail', count: '4 句', date: '2026.11.06', href: '../eng/story_chase1.html' },
-  { subject: 'eng', kind: '故事', letters: 'Chase 2', title: '故事点读 · Chase Loves to Play 2', preview: '长音 a · sleigh · neigh · day · play', count: '4 句', date: '2026.11.06', href: '../eng/story_chase2.html' },
-  { subject: 'eng', kind: '单词', letters: 'V W X', title: 'V / W / X 单词点读', preview: 'box · fox · vet · water · wax', count: '12 个单词', date: '2026.10.30', href: '../eng/vwx.html' },
-  { subject: 'eng', kind: '单词', letters: 'S T U', title: 'S / T / U 单词点读', preview: 'soap · sun · turtle · umbrella', count: '12 个单词', date: '2026.10.23', href: '../eng/stu.html' },
-  { subject: 'cn', kind: '拼音', letters: 'a o e', title: '拼音第 1 课 · 单韵母 a o e i u ü', preview: 'a · o · e · i · u · ü', count: '40 项', date: '2026.11.06', href: '../cn/py01.html', order: 1 },
-  { subject: 'cn', kind: '拼音', letters: 'd t n l', title: '拼音点读卡 · d t n l', preview: '男声 / 女声可切换', count: '26 项', date: '2026.11.06', href: '../cn/dtnl.html', order: 2 },
-  { subject: 'cn', kind: '拼音', letters: 'j q x', title: 'j q x 作业点读卡', preview: '拼音练习', count: '39 项', date: '2026.11.06', href: '../cn/jqx.html', order: 3 },
-  { subject: 'cn', kind: '拼音', letters: 'z c s', title: 'z c s 作业点读卡', preview: '拼音练习', count: '34 项', date: '2026.11.13', href: '../cn/zcs.html', order: 4 }
+  {
+    subject: 'eng',
+    kind: '词库',
+    letters: 'A–Z',
+    title: 'Word Bank',
+    preview: '按 A–Z 查词、翻面看例句，支持单词发音与例句正常/慢速朗读',
+    count: '203 个单词',
+    date: '2026.11.28',
+    href: '../eng/lexicon.html',
+    feature: true,
+    thumbs: ['../eng/wordbank_az_img/panda.png', '../eng/wordbank_az_img/seal.png', '../eng/wordbank_az_img/sun.png']
+  },
+  {
+    subject: 'cn',
+    kind: '拼音',
+    letters: 'b p m',
+    title: '汉语拼音',
+    preview: '23 个声母、24 个韵母、16 个整体认读音节与 13 个补充韵母，女声 / 男声可切换',
+    count: '76 项 · 75 项可点读',
+    date: '2026.11.28',
+    href: '../cn/pinyin.html',
+    feature: true,
+    order: 1
+  },
+  {
+    subject: 'math',
+    num: '01',
+    kind: '准备中',
+    letters: '1 2 3',
+    title: '数一数',
+    preview: '点数与数感启蒙 · 准备中',
+    count: '准备中',
+    soon: true,
+    order: 1
+  },
+  {
+    subject: 'math',
+    num: '02',
+    kind: '可游玩',
+    letters: '',
+    cover: '../math/assets/lapis.png',
+    title: '分与合 · 10以内分与合',
+    preview: '2–10 共 9 个数、45 种分法，点一下听两句，也能把宝石拖到两边',
+    count: '9 个数 · 45 种分法',
+    date: '2026.11.28',
+    href: '../math/',
+    feature: true,
+    order: 2
+  },
+  {
+    subject: 'math',
+    num: '03',
+    kind: '准备中',
+    letters: '10',
+    title: '凑十与破十',
+    preview: '进位与退位思路 · 准备中',
+    count: '准备中',
+    soon: true,
+    order: 3
+  },
+  {
+    subject: 'math',
+    num: '04',
+    kind: '准备中',
+    letters: '+ −',
+    title: '20以内加减',
+    preview: '20 以内加减运算 · 准备中',
+    count: '准备中',
+    soon: true,
+    order: 4
+  },
+  {
+    subject: 'math',
+    num: '05',
+    kind: '准备中',
+    letters: '○ □',
+    title: '图形与空间',
+    preview: '平面图形、立体与方位 · 准备中',
+    count: '准备中',
+    soon: true,
+    order: 5
+  },
+  {
+    subject: 'math',
+    num: '06',
+    kind: '准备中',
+    letters: '★ ☆',
+    title: '找规律',
+    preview: '排列与重复模式 · 准备中',
+    count: '准备中',
+    soon: true,
+    order: 6
+  },
+  {
+    subject: 'math',
+    num: '07',
+    kind: '准备中',
+    letters: '🕒',
+    title: '生活里的数学',
+    preview: '时间、长度与日常计数 · 准备中',
+    count: '准备中',
+    soon: true,
+    order: 7
+  }
 ];
 
 function esc(s) {
-  return String(s).replace(/[&<>"']/g, function (c) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
   });
 }
-function sortEng(a, b) { return b.date.localeCompare(a.date); }
-function sortCn(a, b) {
+function sortOrder(a, b) {
   var ao = a.order || 999, bo = b.order || 999;
   if (ao !== bo) return ao - bo;
-  return b.date.localeCompare(a.date);
+  return String(b.date || '').localeCompare(String(a.date || ''));
 }
 function lesson(c) {
   var feature = c.feature ? ' feature' : '';
-  var long = c.letters.length >= 6 ? ' long' : '';
-  var thumbs = c.feature
+  var soon = c.soon ? ' is-soon' : '';
+  var long = (c.letters || '').length >= 5 ? ' long' : '';
+  var thumbs = c.thumbs
     ? '<span class="thumbs" aria-hidden="true">' +
-      '<img alt="" width="320" height="320" src="../eng/wordbank_az_img/panda.png">' +
-      '<img alt="" width="320" height="320" src="../eng/wordbank_az_img/seal.png">' +
-      '<img alt="" width="320" height="320" src="../eng/wordbank_az_img/sun.png">' +
+      c.thumbs.map(function (src) {
+        return '<img alt="" width="320" height="320" loading="lazy" src="' + esc(src) + '">';
+      }).join('') +
       '</span>'
     : '';
-  return '<a class="lesson glass reveal' + feature + '" href="' + esc(c.href) + '">' +
-    '<p class="mark' + long + '" aria-hidden="true">' + esc(c.letters) + '</p>' +
+  var mark = c.cover
+    ? '<span class="mark-art" aria-hidden="true"><img alt="" width="72" height="72" loading="lazy" src="' + esc(c.cover) + '"></span>'
+    : '<p class="mark' + long + '" aria-hidden="true">' + esc(c.letters) + '</p>';
+  var metaNum = c.num ? '<span class="lesson-num">' + esc(c.num) + '</span>' : '';
+  var metaTime = c.date
+    ? '<time datetime="' + esc(c.date.replace(/\./g, '-')) + '">' + esc(c.date) + '</time>'
+    : '';
+  var inner = mark +
     '<span class="lesson-copy">' +
-      '<span class="lesson-meta"><span class="tag">' + esc(c.kind) + '</span><span>' + esc(c.count) + '</span>' +
-      '<time datetime="' + esc(c.date.replace(/\./g, '-')) + '">' + esc(c.date) + '</time></span>' +
+      '<span class="lesson-meta">' + metaNum + '<span class="tag">' + esc(c.kind) + '</span><span>' + esc(c.count) + '</span>' + metaTime + '</span>' +
       '<span class="lesson-title">' + esc(c.title) + '</span>' +
       '<span class="preview">' + esc(c.preview) + '</span>' +
-    '</span>' + thumbs + '</a>';
+    '</span>' + thumbs;
+  if (c.soon || !c.href) {
+    return '<div class="lesson glass reveal' + feature + soon + '" aria-disabled="true">' + inner + '</div>';
+  }
+  return '<a class="lesson glass reveal' + feature + '" href="' + esc(c.href) + '">' + inner + '</a>';
 }
 function render() {
-  var eng = CARDS.filter(function (c) { return c.subject === 'eng'; }).sort(sortEng);
-  var cn = CARDS.filter(function (c) { return c.subject === 'cn'; }).sort(sortCn);
+  var eng = CARDS.filter(function (c) { return c.subject === 'eng'; }).sort(sortOrder);
+  var cn = CARDS.filter(function (c) { return c.subject === 'cn'; }).sort(sortOrder);
+  var math = CARDS.filter(function (c) { return c.subject === 'math'; }).sort(sortOrder);
   document.getElementById('eng-grid').innerHTML = eng.map(lesson).join('');
   document.getElementById('cn-grid').innerHTML = cn.map(lesson).join('');
+  document.getElementById('math-grid').innerHTML = math.map(lesson).join('');
   var engCount = document.querySelector('[data-eng-count]');
   var cnCount = document.querySelector('[data-cn-count]');
-  if (engCount) engCount.textContent = eng.length + ' 课';
-  if (cnCount) cnCount.textContent = cn.length + ' 课';
+  var mathCount = document.querySelector('[data-math-count]');
+  if (engCount) engCount.textContent = '203 个单词';
+  if (cnCount) cnCount.textContent = '76 项拼音';
+  if (mathCount) mathCount.textContent = math.length + ' 个栏目';
 }
 render();
+
+(function () {
+  var STORE = 'duang.wb';
+  var TOTAL = 203;
+  var audio = new Audio();
+  audio.preload = 'none';
+  var current = null;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function load() {
+    var empty = { played: [], last: '', practice: false };
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (!raw) return empty;
+      var data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.played)) return empty;
+      return { played: data.played, last: data.last || '', practice: !!data.practice };
+    } catch (err) {
+      return empty;
+    }
+  }
+
+  function live(text) {
+    var el = document.getElementById('live');
+    if (el) el.textContent = text;
+  }
+
+  function paint() {
+    var state = load();
+    var count = Math.min(state.played.length, TOTAL);
+    var nodes = document.querySelectorAll('[data-progress]');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].setAttribute('data-total', String(TOTAL));
+      nodes[i].textContent = '已听 ' + count + ' / ' + TOTAL;
+    }
+    var meters = document.querySelectorAll('[data-meter]');
+    var pct = Math.max(0, Math.min(100, (count / TOTAL) * 100));
+    for (var j = 0; j < meters.length; j++) {
+      meters[j].setAttribute('aria-valuemax', String(TOTAL));
+      meters[j].setAttribute('aria-valuenow', String(count));
+      var bar = meters[j].firstElementChild;
+      if (bar) bar.style.width = pct + '%';
+    }
+    var link = document.querySelector('[data-resume]');
+    var label = document.querySelector('[data-resume-label]');
+    var detail = document.querySelector('[data-resume-detail]');
+    if (link && state.last) {
+      var href = link.getAttribute('href') || '';
+      var root = href.split('#')[0];
+      link.setAttribute('href', root + '#L' + state.last);
+      if (label) label.textContent = '回到 ' + state.last;
+    }
+    if (detail) {
+      detail.textContent = state.last
+        ? '上次停在字母 ' + state.last + '。听过的单词记在这台设备上。'
+        : '还没听过。Word Bank 共 ' + TOTAL + ' 个单词，从字母 A 开始。';
+    }
+  }
+
+  function clearPlay() {
+    if (!current) return;
+    current.card.classList.remove('is-on');
+    current.btn.classList.remove('is-play');
+    current.btn.removeAttribute('aria-pressed');
+    var bars = current.btn.querySelector('.bars');
+    if (bars) bars.setAttribute('hidden', '');
+    current = null;
+  }
+
+  function stopAudio() {
+    try {
+      audio.pause();
+      audio.currentTime = 0;
+    } catch (err) {}
+    clearPlay();
+  }
+
+  function fail() {
+    if (!current) return;
+    var card = current.card;
+    clearPlay();
+    card.classList.add('is-err');
+    live('没能播放，再点一次');
+  }
+
+  audio.addEventListener('ended', clearPlay);
+  audio.addEventListener('error', fail);
+
+  document.addEventListener('click', function (e) {
+    if (!e.target || !e.target.closest) return;
+    var hit = e.target.closest('[data-rate="n"]');
+    if (hit) {
+      var card = hit.closest('.word');
+      if (!card) return;
+      var src = card.getAttribute('data-n');
+      var btn = card.querySelector('.play-n');
+      if (!src || !btn) return;
+      var word = card.getAttribute('data-word') || '';
+      if (current && current.card === card) {
+        stopAudio();
+        live('已停止播放 ' + word);
+        return;
+      }
+      stopAudio();
+      card.classList.remove('is-err');
+      card.classList.add('is-on');
+      btn.classList.add('is-play');
+      btn.setAttribute('aria-pressed', 'true');
+      var bars = btn.querySelector('.bars');
+      if (bars) bars.removeAttribute('hidden');
+      current = { card: card, btn: btn };
+      live('正在播放 ' + word);
+      audio.src = src;
+      var pending = audio.play();
+      if (pending && pending.catch) {
+        pending.catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          fail();
+        });
+      }
+      return;
+    }
+
+    var link = e.target.closest('a');
+    if (!link) return;
+    var href = link.getAttribute('href') || '';
+    if (href.charAt(0) !== '#') return;
+    var targetEl = document.getElementById(href.slice(1));
+    if (!targetEl) return;
+    e.preventDefault();
+    if (location.hash !== href) {
+      try { history.pushState(null, '', href); } catch (err) {}
+    }
+    var nav = document.querySelector('.topbar');
+    var navH = nav ? nav.offsetHeight : 0;
+    var y = window.pageYOffset + targetEl.getBoundingClientRect().top - navH - 12;
+    window.scrollTo({ top: y < 0 ? 0 : y, left: 0, behavior: reduced ? 'auto' : 'smooth' });
+  });
+
+  if (!reduced && 'IntersectionObserver' in window) {
+    var reveals = document.querySelectorAll('.reveal');
+    var revIo = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (!entries[i].isIntersecting) continue;
+        entries[i].target.classList.add('in');
+        revIo.unobserve(entries[i].target);
+      }
+    }, { threshold: 0.12 });
+    for (var r = 0; r < reveals.length; r++) revIo.observe(reveals[r]);
+  }
+
+  var menu = document.querySelectorAll('.menu a[href^="#"]');
+  if (menu.length && 'IntersectionObserver' in window) {
+    var secIo = new IntersectionObserver(function (entries) {
+      for (var n = 0; n < entries.length; n++) {
+        if (!entries[n].isIntersecting) continue;
+        for (var i = 0; i < menu.length; i++) {
+          var on = menu[i].getAttribute('href') === '#' + entries[n].target.id;
+          menu[i].classList.toggle('is-here', on);
+        }
+      }
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    for (var m = 0; m < menu.length; m++) {
+      var id = menu[m].getAttribute('href').slice(1);
+      var sec = document.getElementById(id);
+      if (sec) secIo.observe(sec);
+    }
+  }
+
+  paint();
+})();
 </script>
-<script src="../assets/play.js"></script>
 </body>
 </html>

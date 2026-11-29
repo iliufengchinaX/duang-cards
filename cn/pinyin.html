@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#e4edf7">
+<title>汉语拼音 · Hello Duang</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="pinyin.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><span class="sun"></span><span class="sky"></span><span class="pool"></span></div>
+<a class="skip" href="#py-stage">跳到汉语拼音表</a>
+
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../cards/index.html">Hello Duang</a>
+    <nav class="menu" aria-label="目录">
+      <a href="../index.html">首页</a>
+      <a href="../preview/castle/">城堡</a>
+      <a href="../eng/lexicon.html">Word Bank</a>
+      <a href="pinyin.html" aria-current="page">汉语拼音</a>
+      <a href="../math/">数学</a>
+      <a href="../cards/index.html">目录</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page py-page" id="top">
+  <header class="py-head">
+    <div class="py-head-copy">
+      <h1>汉语拼音</h1>
+      <p class="lede">完整拼音查阅库：23 个声母、24 个韵母、16 个整体认读音节与 13 个补充韵母。点一下就能听，默认读阴平（第一声）。</p>
+      <div class="py-facts">
+        <span>主表 <strong>63</strong> 项 · 补充 <strong>13</strong> 项</span>
+        <span><strong>75</strong> 项可点读</span>
+        <span class="py-progress-text" id="py-progress">已听 0 / 75</span>
+      </div>
+      <div class="py-meter-row">
+        <div class="meter" id="py-meter" role="progressbar" aria-valuemin="0" aria-valuemax="75" aria-valuenow="0" aria-label="汉语拼音已听进度"><span></span></div>
+        <span class="py-local-note">进度只记在这台设备</span>
+      </div>
+    </div>
+
+    <div class="py-speaker glass" role="group" aria-label="切换朗读声音">
+      <button type="button" class="py-spk-btn is-active cbutton--effect-tamara" data-speaker="FV1" aria-pressed="true">女声</button>
+      <button type="button" class="py-spk-btn cbutton--effect-tamara" data-speaker="MV2" aria-pressed="false">男声</button>
+    </div>
+  </header>
+
+  <section class="py-controls" aria-label="查找拼音">
+    <div class="py-search glass" role="search">
+      <svg class="py-search-ico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+        <circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M13.6 13.6 17.5 17.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <label class="sr" for="py-search-input">搜索拼音符号或例字（ü 可输入 v）</label>
+      <input
+        id="py-search-input"
+        class="py-search-input"
+        type="search"
+        inputmode="search"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="搜索拼音或例字（如 zh、ang、v、月亮）"
+      >
+      <button id="py-search-clear" class="py-search-clear" type="button" aria-label="清空搜索" hidden>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <nav class="py-rail glass" id="py-rail" aria-label="拼音分类导航"></nav>
+
+  <div id="py-stage" class="py-stage">
+    <section id="py-search-results" class="py-search-results" aria-label="搜索结果" hidden>
+      <div class="py-results-bar">
+        <p id="py-results-summary" class="py-results-summary"></p>
+        <button id="py-results-reset" class="py-text-btn" type="button">返回完整拼音表</button>
+      </div>
+      <div id="py-results-grid" class="py-grid"></div>
+      <div id="py-results-empty" class="py-empty glass" hidden>
+        <p class="py-empty-title">没有找到匹配的拼音</p>
+        <p class="py-empty-sub">试试输入声母、韵母、整体认读音节（ü 可用 v），或例字。</p>
+        <button id="py-empty-clear" class="py-pill-btn" type="button">清空搜索</button>
+      </div>
+    </section>
+
+    <div id="py-sections" class="py-sections">
+      <div class="py-loading glass">正在加载拼音音库…</div>
+    </div>
+  </div>
+
+  <footer class="foot py-foot">
+    <p class="lead">听过的进度仅保存在当前设备。点 <a href="../cards/index.html" style="color:var(--accent);font-weight:600">学习目录</a> 查看更多内容。</p>
+    <div class="credit">
+      <p>拼音音频来自密歇根州立大学 Tone Perfect 普通话声调数据库（Catherine Ryu 及其团队、MSU 图书馆）。</p>
+      <p>Catherine Ryu, Mandarin Tone Perception &amp; Production Team, and Michigan State University Libraries. Tone Perfect: Multimodal Database for Mandarin Chinese. <a href="https://tone.lib.msu.edu/" target="_blank" rel="noopener">https://tone.lib.msu.edu/</a></p>
+    </div>
+    <p class="beian">
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">鄂ICP备2026069503号-1</a>
+      <span class="beian-psb"><!-- 公安联网备案 --></span>
+    </p>
+  </footer>
+</main>
+
+<p class="sr" id="live" aria-live="polite"></p>
+<script src="pinyin.js"></script>
+</body>
+</html>

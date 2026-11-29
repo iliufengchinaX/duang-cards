@@ -230,6 +230,56 @@
     return m;
   }
 
+  function mat4Scale(sx, sy, sz) {
+    var m = mat4Identity();
+    m[0] = sx; m[5] = sy; m[10] = sz;
+    return m;
+  }
+
+  function mat4Invert(m) {
+    var out = new Float32Array(16);
+    var a00 = m[0], a01 = m[1], a02 = m[2], a03 = m[3];
+    var a10 = m[4], a11 = m[5], a12 = m[6], a13 = m[7];
+    var a20 = m[8], a21 = m[9], a22 = m[10], a23 = m[11];
+    var a30 = m[12], a31 = m[13], a32 = m[14], a33 = m[15];
+    var b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10;
+    var b02 = a00 * a13 - a03 * a10, b03 = a01 * a12 - a02 * a11;
+    var b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12;
+    var b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30;
+    var b08 = a20 * a33 - a23 * a30, b09 = a21 * a32 - a22 * a31;
+    var b10 = a21 * a33 - a23 * a31, b11 = a22 * a33 - a23 * a32;
+    var det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+    if (!det || Math.abs(det) < 1e-10) return null;
+    det = 1.0 / det;
+    out[0] = (a11 * b11 - a12 * b10 + a13 * b09) * det;
+    out[1] = (a02 * b10 - a01 * b11 - a03 * b09) * det;
+    out[2] = (a31 * b05 - a32 * b04 + a33 * b03) * det;
+    out[3] = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+    out[4] = (a12 * b08 - a10 * b11 - a13 * b07) * det;
+    out[5] = (a00 * b11 - a02 * b08 + a03 * b07) * det;
+    out[6] = (a32 * b02 - a30 * b05 - a33 * b01) * det;
+    out[7] = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+    out[8] = (a10 * b10 - a11 * b08 + a13 * b06) * det;
+    out[9] = (a01 * b08 - a00 * b10 - a03 * b06) * det;
+    out[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det;
+    out[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+    out[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det;
+    out[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det;
+    out[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det;
+    out[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+    return out;
+  }
+
+  function projectToNdc(vp, p) {
+    var x = p[0], y = p[1], z = p[2];
+    var cx = vp[0] * x + vp[4] * y + vp[8] * z + vp[12];
+    var cy = vp[1] * x + vp[5] * y + vp[9] * z + vp[13];
+    var cz = vp[2] * x + vp[6] * y + vp[10] * z + vp[14];
+    var cw = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
+    if (cw <= 1e-4) return null;
+    return [cx / cw, cy / cw, cz / cw, cw];
+  }
+
   function mat4TranslateRotateZ(tx, ty, tz, rz) {
     var c = Math.cos(rz), s = Math.sin(rz);
     var m = mat4Identity();
@@ -239,7 +289,8 @@
     return m;
   }
 
-  /* ---------- Sky Creature Trajectories (matched to build_castle_island.py, converted to glTF Y-up) ---------- */
+  /* ---------- Sky Creature Trajectories ---------- */
+  // Local bird flock stays near the floating castle (island-local coordinates).
   var BIRD_SPECS = [
     { dth: 0.00, dr:  0.00, dz:  0.05, ph: 0.00 },
     { dth: 0.13, dr: -0.38, dz:  0.22, ph: 1.15 },
@@ -250,20 +301,145 @@
     { dth: 0.48, dr:  0.08, dz:  0.28, ph: 0.65 }
   ];
 
-  function evalPteroPosGltf(tSec) {
-    var TAU = Math.PI * 2;
-    var period = 9.5;
-    var theta = (205.0 * Math.PI / 180.0) + TAU * (tSec / period);
-    var rMod = 1.0 + 0.045 * Math.sin(2.0 * theta);
-    var bx = 4.65 * rMod * Math.cos(theta);
-    var by = 4.25 * rMod * Math.sin(theta);
-    var bz = 5.05 + 0.36 * Math.sin(theta + 0.50) + 0.10 * Math.sin(2.0 * theta) - 0.06 * Math.sin(TAU * tSec);
-    return [bx, bz, -by];
+  // Pterosaur perches in world space (does not yaw with the floating island) on the left foreground
+  // stacked gray stone blocks painted in the empty-plate background, flies out to arc cleanly over
+  // the 3D floating keep, and returns to the same stones in a smooth 18-second loop.
+  // Default 430x932 portrait fallback; computeStonePerch() refines it for the active viewport & plate.
+  var PTERO_STONE_PERCH = {
+    pos: [-2.52, 4.82, 37.95],
+    look: [0.80, 0.14, -0.58]
+  };
+  var PTERO_PLATE_ANCHORS = {
+    phone:   { iw: 1056, ih: 1872, fx: 0.50, fy: 0.49, px: 286, py: 1356, dFrac: 0.46, stretch: false },
+    ipad:    { iw: 1200, ih: 1600, fx: 0.50, fy: 0.50, px: 316, py: 1242, dFrac: 0.52, stretch: false },
+    desktop: { iw: 1984, ih: 992,  fx: 0.50, fy: 0.50, px: 138, py: 846,  dFrac: 0.56, stretch: true }
+  };
+  var PTERO_SCALE = 0.85;
+  // GLB FX_Pterosaur body minY is -0.132; lift origin by foot offset so belly/feet rest on the stone top.
+  var PTERO_PERCH_FOOT_Y = 0.12;
+  var PTERO_REST_FLAP = 0.14;
+  var PTERO_CYCLE = 18.0;
+
+  function evalCatmullRom3(pts, u) {
+    var n = pts.length - 3;
+    var s = clamp(u, 0, 1) * n;
+    var i = Math.min(n - 1, Math.floor(s));
+    var t = s - i;
+    var p0 = pts[i], p1 = pts[i + 1], p2 = pts[i + 2], p3 = pts[i + 3];
+    var t2 = t * t, t3 = t2 * t;
+    var pos = [0, 0, 0], vel = [0, 0, 0];
+    for (var k = 0; k < 3; k++) {
+      var c0 = 2 * p1[k];
+      var c1 = -p0[k] + p2[k];
+      var c2 = 2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k];
+      var c3 = -p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k];
+      pos[k] = 0.5 * (c0 + c1 * t + c2 * t2 + c3 * t3);
+      vel[k] = 0.5 * (c1 + 2 * c2 * t + 3 * c3 * t2) * n;
+    }
+    return { pos: pos, vel: vel };
   }
 
-  function evalPteroFlap(tSec) {
-    var ph = Math.PI * 2 * tSec;
-    return 0.08 + 0.44 * Math.sin(ph) - 0.10 * Math.sin(2.0 * ph);
+  function evalPteroState(tSec, reduced, stonePos) {
+    var stone = stonePos || PTERO_STONE_PERCH.pos;
+    var perch = [stone[0], stone[1] + PTERO_PERCH_FOOT_Y * PTERO_SCALE, stone[2]];
+    var look = PTERO_STONE_PERCH.look;
+
+    // Reduced-motion / ?still: quietly perched on the left foreground stone stack.
+    if (reduced) {
+      return {
+        pos: perch.slice(),
+        stone: stone.slice(),
+        dir: look.slice(),
+        bank: 0.0,
+        flap: PTERO_REST_FLAP,
+        shadowAlpha: 1.0,
+        perched: true
+      };
+    }
+
+    // 18-second loop:
+    //   0.0..3.8s   perch on the left foreground stones
+    //   3.8..17.2s  continuous flight: stones -> climb right -> arc over castle keep -> glide back to stones
+    //   17.2..18.0s settle back on the left stones (blends seamlessly into 0.0..3.8s)
+    var tc = ((tSec % PTERO_CYCLE) + PTERO_CYCLE) % PTERO_CYCLE;
+    var TAKEOFF_T = 3.8;
+    var LAND_T = 17.2;
+
+    if (tc < TAKEOFF_T || tc >= LAND_T) {
+      var idleT = tc < TAKEOFF_T ? (tc + (PTERO_CYCLE - LAND_T)) : (tc - LAND_T);
+      return {
+        pos: [perch[0], perch[1] + Math.sin(idleT * 1.55) * 0.016, perch[2]],
+        stone: stone.slice(),
+        dir: look.slice(),
+        bank: 0.0,
+        flap: PTERO_REST_FLAP + 0.022 * Math.sin(idleT * 1.65),
+        shadowAlpha: 1.0,
+        perched: true
+      };
+    }
+
+    var u = clamp((tc - TAKEOFF_T) / (LAND_T - TAKEOFF_T), 0, 1);
+    var su = lerp(u, easeInOutCubic(u), 0.35);
+
+    // Waypoints in world space: clear of keep (|x|,|z|<=2.2, y<=5.75) and spire (y<=7.51).
+    var midOut = [lerp(perch[0], 4.2, 0.58) + 1.2, Math.max(perch[1], 1.2) + 2.0, lerp(perch[2], 2.8, 0.52)];
+    var midBack = [lerp(-4.2, perch[0], 0.48) - 0.5, Math.max(perch[1], 1.2) + 2.4, lerp(2.8, perch[2], 0.52)];
+    var pPre = [perch[0] - look[0] * 5.0, perch[1] - look[1] * 5.0, perch[2] - look[2] * 5.0];
+    var pPost = [perch[0] + look[0] * 4.5, perch[1] - 1.4, perch[2] + look[2] * 4.5];
+    var pts = [
+      pPre,
+      perch,
+      midOut,
+      [ 4.2, 5.5, 2.8], // Right-front beside upper keep
+      [ 0.0, 8.6, 1.0], // High graceful arc cleanly above castle spire
+      [-4.2, 5.6, 2.8], // Left-front beside upper keep
+      midBack,
+      perch,
+      pPost
+    ];
+
+    var ev = evalCatmullRom3(pts, su);
+    var evNext = evalCatmullRom3(pts, Math.min(1, su + 0.016));
+    var pos = ev.pos;
+    var vel = norm3(ev.vel);
+    var velNext = norm3(evNext.vel);
+
+    // Smoothly align heading with perched look at takeoff and touchdown flare
+    var dir = vel;
+    if (u < 0.12) {
+      dir = norm3(lerp3(look, vel, easeInOutCubic(u / 0.12)));
+    } else if (u > 0.86) {
+      dir = norm3(lerp3(vel, look, easeInOutCubic((u - 0.86) / 0.14)));
+    }
+
+    // Aerodynamic bank derived from horizontal turn curvature (dampened at takeoff/landing)
+    var flightEnv = Math.sin(u * Math.PI);
+    var turnCrossY = vel[2] * velNext[0] - vel[0] * velNext[2];
+    var bank = clamp(-turnCrossY * 4.8, -0.34, 0.34) * Math.min(1, flightEnv * 2.2);
+
+    // Wingbeat: brisk climb on takeoff, relaxed soar over the keep, flare into folded rest on landing
+    var flapPhase = Math.PI * 2 * (tc - TAKEOFF_T) * 1.45;
+    var soarDip = 1.0 - 0.52 * Math.exp(-Math.pow((u - 0.52) / 0.18, 2));
+    var activeFlap = 0.08 + 0.48 * soarDip * Math.sin(flapPhase) - 0.07 * Math.sin(2.0 * flapPhase);
+    var takeoffBlend = u < 0.08 ? easeInOutCubic(u / 0.08) : 1.0;
+    var landBlend = u > 0.90 ? (1.0 - easeInOutCubic((u - 0.90) / 0.10)) : 1.0;
+    var wingBlend = Math.min(takeoffBlend, landBlend);
+    var flap = lerp(PTERO_REST_FLAP, activeFlap, wingBlend);
+    pos[1] += Math.sin(flapPhase) * 0.09 * flightEnv;
+
+    var shadowAlpha = 0.0;
+    if (u < 0.07) shadowAlpha = 1.0 - easeInOutCubic(u / 0.07);
+    else if (u > 0.93) shadowAlpha = easeInOutCubic((u - 0.93) / 0.07);
+
+    return {
+      pos: pos,
+      stone: stone.slice(),
+      dir: dir,
+      bank: bank,
+      flap: flap,
+      shadowAlpha: shadowAlpha,
+      perched: false
+    };
   }
 
   function evalBirdPosGltf(idx, tSec) {
@@ -1028,6 +1204,8 @@
 
       // Load official 1024x256 sprite atlas (WebP primary, PNG fallback, premultiplied alpha)
       var img = new Image();
+      img.decoding = 'async';
+      try { img.fetchPriority = 'high'; } catch (e) {}
       var triedPng = false;
       function fallbackPng() {
         if (triedPng) return;
@@ -1075,15 +1253,23 @@
       mecha: {
         name: 'mecha',
         key: 'mec_front',
-        basePos: [-2.12, 0.0, 2.55], // Grass left of front gate & garden lantern, off stair slab
+        basePos: [-2.12, 0.0, 2.55], // Calm lawn pose (reduced / still)
+        gatherPos: [-1.84, 0.0, 2.84], // Night gathering (团聚) near warm garden lantern
+        wavePos: [-1.52, 0.0, 2.90], // Separated wave spot when viewer looks at them
         pos: [-2.12, 0.0, 2.55],
+        curPos: [-2.12, 0.0, 2.55],
+        lookHold: 0,
         sx: 1, sy: 1, roll: 0, flip: false, shim: 0, shadow: 1
       },
       explorer: {
         name: 'explorer',
         key: 'exp_wave',
-        basePos: [-3.08, 0.0, 2.32], // Left-front lawn waving, inside wooden fence & clear of trees
-        pos: [-3.08, 0.0, 2.32],
+        basePos: [-3.28, 0.0, 2.24], // Calm lawn pose (spaced apart from mecha)
+        gatherPos: [-2.54, 0.0, 2.74], // Night gathering (团聚) beside mecha
+        wavePos: [-3.28, 0.0, 2.56], // Separated wave spot when viewer looks at them
+        pos: [-3.28, 0.0, 2.24],
+        curPos: [-3.28, 0.0, 2.24],
+        lookHold: 0,
         sx: 1, sy: 1, roll: 0, flip: false, shim: 0, shadow: 1
       },
       combat: {
@@ -1095,10 +1281,24 @@
       }
     };
 
+    // Four clickable turret flags mapped to their turret locations in castle-island.glb:
+    //   FX_FlagGreen (left-front, -X +Z)  -> English (Word Bank)
+    //   FX_FlagBrown (right-front, +X +Z) -> Chinese (汉语拼音)
+    //   FX_FlagRed   (left-back, -X -Z)   -> Math (10以内分与合)
+    //   FX_FlagArt   (right-back, +X -Z)  -> Works (Duang 的作品)
+    var FLAG_ROUTES = {
+      fx_flaggreen: { id: 'english', label: '英语 · Word Bank', href: '../../eng/lexicon.html' },
+      fx_flagbrown: { id: 'chinese', label: '语文 · 汉语拼音', href: '../../cn/pinyin.html' },
+      fx_flagred:   { id: 'math',    label: '数学 · 10以内分与合', href: '../../math/' },
+      fx_flagart:   { id: 'works',   label: '作品 · Duang 的作品', href: 'works/' }
+    };
+    var flagTargets = [];
+
     var drawablesOpaque = [];
     var drawablesBlend = [];
     var creatureDrawables = [];
-    var modelBounds = { minY: -3.5, maxY: 7.5, radius: 5.0, centerY: 2.0 };
+    // Pre-seeded with exact castle-island.glb bounds so sprites align identically before & after GLB load.
+    var modelBounds = { minY: -4.76, maxY: 7.51, radius: 6.63, centerY: 1.378, spanY: 12.27 };
     var splashCenter = [1.95, 4.35];
     var modelLoaded = false;
     var modelStatus = 'loading';
@@ -1145,7 +1345,9 @@
     }
 
     function loadModel(url) {
-      return fetch(url).then(function (resp) {
+      var fetchOpts;
+      try { fetchOpts = { priority: 'high' }; } catch (e) { fetchOpts = undefined; }
+      return fetch(url, fetchOpts).then(function (resp) {
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         return resp.arrayBuffer();
       }).then(function (buf) {
@@ -1257,6 +1459,8 @@
                   : { data: new Float32Array(posA.count * 2) };
 
                 // Track castle+island bounding box (exclude flying sky creatures so camera framing never shifts)
+                var fRoute = FLAG_ROUTES[(nd.name || mesh.name || '').toLowerCase()] || null;
+                var fMinX = 1e9, fMaxX = -1e9, fMinY = 1e9, fMaxY = -1e9, fMinZ = 1e9, fMaxZ = -1e9;
                 if (!isSkyCreature) {
                   for (var i = 0; i < posA.count; i++) {
                     var px = posA.data[i * 3], py = posA.data[i * 3 + 1], pz = posA.data[i * 3 + 2];
@@ -1270,6 +1474,23 @@
                     if (wx < minX) minX = wx; if (wx > maxX) maxX = wx;
                     if (wy < minY) minY = wy; if (wy > maxY) maxY = wy;
                     if (wz < minZ) minZ = wz; if (wz > maxZ) maxZ = wz;
+                    if (fRoute) {
+                      if (wx < fMinX) fMinX = wx; if (wx > fMaxX) fMaxX = wx;
+                      if (wy < fMinY) fMinY = wy; if (wy > fMaxY) fMaxY = wy;
+                      if (wz < fMinZ) fMinZ = wz; if (wz > fMaxZ) fMaxZ = wz;
+                    }
+                  }
+                  if (fRoute && fMaxX > fMinX) {
+                    var pad = 0.26;
+                    flagTargets.push({
+                      id: fRoute.id,
+                      name: nd.name || mesh.name || '',
+                      label: fRoute.label,
+                      href: fRoute.href,
+                      min: [fMinX - pad, fMinY - pad, fMinZ - pad],
+                      max: [fMaxX + pad, fMaxY + pad, fMaxZ + pad],
+                      center: [(fMinX + fMaxX) * 0.5, (fMinY + fMaxY) * 0.5, (fMinZ + fMaxZ) * 0.5]
+                    });
                   }
                 }
 
@@ -1380,11 +1601,15 @@
     };
 
     var curLight = cloneLight(LIGHTS.day);
+    var currentTimeOfDay = 'day';
     var lightTween = null;
     var animYaw = null;
     var pointers = new Map();
     var drag = null;
     var pinchDist = 0;
+    var lastFrame = { vp: null, rootMat: null, w: 1, h: 1, eye: [0, 8, 30] };
+    var hoveredFlag = null;
+    var viewerPointer = { x: -1, y: -1, inside: false, tapX: -1, tapY: -1, tapT: -1e9 };
 
     function isUI(target) {
       return !!(target && target.closest && target.closest('a, button, .top, .icp, #menu, .bar'));
@@ -1394,6 +1619,111 @@
       var it = pointers.values();
       var p1 = it.next().value, p2 = it.next().value;
       return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    }
+
+    function rayBoxHit(ro, rd, bMin, bMax) {
+      var tMin = -1e9, tMax = 1e9;
+      for (var k = 0; k < 3; k++) {
+        var o = ro[k], d = rd[k];
+        if (Math.abs(d) < 1e-7) {
+          if (o < bMin[k] || o > bMax[k]) return null;
+        } else {
+          var invD = 1.0 / d;
+          var t1 = (bMin[k] - o) * invD;
+          var t2 = (bMax[k] - o) * invD;
+          if (t1 > t2) { var tmp = t1; t1 = t2; t2 = tmp; }
+          if (t1 > tMin) tMin = t1;
+          if (t2 < tMax) tMax = t2;
+          if (tMin > tMax) return null;
+        }
+      }
+      return tMax >= 0 ? (tMin >= 0 ? tMin : tMax) : null;
+    }
+
+    function unprojectPoint(invVP, nx, ny, nz) {
+      var x = invVP[0] * nx + invVP[4] * ny + invVP[8] * nz + invVP[12];
+      var y = invVP[1] * nx + invVP[5] * ny + invVP[9] * nz + invVP[13];
+      var z = invVP[2] * nx + invVP[6] * ny + invVP[10] * nz + invVP[14];
+      var w = invVP[3] * nx + invVP[7] * ny + invVP[11] * nz + invVP[15];
+      if (Math.abs(w) < 1e-7) return [0, 0, 0];
+      return [x / w, y / w, z / w];
+    }
+
+    function pickFlagAt(clientX, clientY, isTouch) {
+      if (!flagTargets.length || !lastFrame.vp || !lastFrame.rootMat) return null;
+      var rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      var sx = clientX - rect.left;
+      var sy = clientY - rect.top;
+      var nx = (sx / rect.width) * 2 - 1;
+      var ny = 1 - (sy / rect.height) * 2;
+
+      var invVP = mat4Invert(lastFrame.vp);
+      var invRoot = mat4Invert(lastFrame.rootMat);
+      var best = null, bestT = 1e9;
+      if (invVP && invRoot) {
+        var wNear = unprojectPoint(invVP, nx, ny, -1);
+        var wFar = unprojectPoint(invVP, nx, ny, 1);
+        var lNear = transformPointMat4(invRoot, wNear);
+        var lFar = transformPointMat4(invRoot, wFar);
+        var rd = norm3([lFar[0] - lNear[0], lFar[1] - lNear[1], lFar[2] - lNear[2]]);
+        for (var i = 0; i < flagTargets.length; i++) {
+          var ft = flagTargets[i];
+          var hitT = rayBoxHit(lNear, rd, ft.min, ft.max);
+          if (hitT != null && hitT < bestT) {
+            bestT = hitT;
+            best = ft;
+          }
+        }
+      }
+      if (best) return best;
+
+      // Fallback screen-space tolerance for narrow viewing angles / touch taps
+      var hitPx = isTouch ? 34 : 24;
+      var bestD = hitPx;
+      var bestDepth = 1e9;
+      for (var j = 0; j < flagTargets.length; j++) {
+        var f2 = flagTargets[j];
+        var wp = transformPointMat4(lastFrame.rootMat, f2.center);
+        var ndc = projectToNdc(lastFrame.vp, wp);
+        if (!ndc || ndc[2] < -1 || ndc[2] > 1) continue;
+        var fx = (ndc[0] * 0.5 + 0.5) * rect.width;
+        var fy = (0.5 - ndc[1] * 0.5) * rect.height;
+        var dPx = Math.hypot(sx - fx, sy - fy);
+        if (dPx < bestD || (Math.abs(dPx - bestD) < 4 && ndc[3] < bestDepth)) {
+          bestD = dPx;
+          bestDepth = ndc[3];
+          best = f2;
+        }
+      }
+      return best;
+    }
+
+    function navigateFlag(flag) {
+      if (!flag || !flag.href) return;
+      var resolved = new URL(flag.href, location.href).href;
+      if (window.parent !== window) {
+        try { window.top.location.href = resolved; return; } catch (err) {}
+      }
+      location.href = resolved;
+    }
+
+    function updateFlagHover(clientX, clientY) {
+      if (drag && drag.moved > 5) {
+        if (hoveredFlag) {
+          hoveredFlag = null;
+          stage.classList.remove('over-flag');
+          stage.removeAttribute('title');
+        }
+        return;
+      }
+      var hit = pickFlagAt(clientX, clientY, false);
+      if (hit !== hoveredFlag) {
+        hoveredFlag = hit;
+        stage.classList.toggle('over-flag', !!hit);
+        if (hit) stage.setAttribute('title', hit.label);
+        else stage.removeAttribute('title');
+      }
     }
 
     stage.addEventListener('pointerdown', function (e) {
@@ -1410,7 +1740,8 @@
           x: e.clientX, y: e.clientY,
           lx: e.clientX, t: performance.now(),
           yaw: state.yaw, pitch: state.pitch,
-          moved: 0
+          moved: 0,
+          pointerType: e.pointerType || 'mouse'
         };
       } else if (pointers.size === 2) {
         drag = null;
@@ -1419,14 +1750,33 @@
     });
 
     stage.addEventListener('pointermove', function (e) {
-      if (!pointers.has(e.pointerId)) return;
+      var rect = stage.getBoundingClientRect();
+      viewerPointer.x = e.clientX - rect.left;
+      viewerPointer.y = e.clientY - rect.top;
+      viewerPointer.inside = true;
+      if (!pointers.has(e.pointerId)) {
+        if (!isUI(e.target)) updateFlagHover(e.clientX, e.clientY);
+        else if (hoveredFlag) {
+          hoveredFlag = null;
+          stage.classList.remove('over-flag');
+          stage.removeAttribute('title');
+        }
+        return;
+      }
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       var now = performance.now();
       if (pointers.size === 1 && drag && e.pointerId === drag.id) {
         var dx = e.clientX - drag.x;
         var dy = e.clientY - drag.y;
         drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
-        if (drag.moved > 5) stage.classList.add('dragging');
+        if (drag.moved > 5) {
+          stage.classList.add('dragging');
+          if (hoveredFlag) {
+            hoveredFlag = null;
+            stage.classList.remove('over-flag');
+            stage.removeAttribute('title');
+          }
+        }
         var dt = Math.max(4, now - drag.t);
         state.vyaw = ((e.clientX - drag.lx) * 0.0085) / dt * 16;
         drag.lx = e.clientX;
@@ -1444,14 +1794,34 @@
       }
     });
 
+    stage.addEventListener('pointerleave', function () {
+      viewerPointer.inside = false;
+      if (hoveredFlag) {
+        hoveredFlag = null;
+        stage.classList.remove('over-flag');
+        stage.removeAttribute('title');
+      }
+    });
+
     function endPointer(e) {
       if (!pointers.has(e.pointerId)) return;
       pointers.delete(e.pointerId);
       if (drag && e.pointerId === drag.id) {
+        var finished = drag;
         stage._moved = drag.moved;
         drag = null;
         stage.classList.remove('dragging');
         state.lastUser = performance.now();
+        if (e.type === 'pointerup' && finished.moved < 8 && !isUI(e.target)) {
+          var rect = stage.getBoundingClientRect();
+          viewerPointer.tapX = e.clientX - rect.left;
+          viewerPointer.tapY = e.clientY - rect.top;
+          viewerPointer.tapT = performance.now();
+          var hitFlag = pickFlagAt(e.clientX, e.clientY, finished.pointerType !== 'mouse');
+          if (hitFlag) {
+            navigateFlag(hitFlag);
+          }
+        }
       }
       if (pointers.size < 2) pinchDist = 0;
     }
@@ -1514,7 +1884,8 @@
     }
 
     function setTime(t, immediate, durMs) {
-      var target = LIGHTS[t] || LIGHTS.day;
+      currentTimeOfDay = LIGHTS[t] ? t : 'day';
+      var target = LIGHTS[currentTimeOfDay];
       if (immediate) {
         curLight = cloneLight(target);
         lightTween = null;
@@ -1583,6 +1954,74 @@
       return { eye: eye, vp: vp };
     }
 
+    var cachedPerch = { w: 0, h: 0, vKey: '', pos: PTERO_STONE_PERCH.pos.slice() };
+    function computeStonePerch(w, h) {
+      var aspect = w / Math.max(1, h);
+      var vKey = aspect >= 1.15 ? 'desktop' : (aspect >= 0.66 ? 'ipad' : 'phone');
+      if (cachedPerch.w === w && cachedPerch.h === h && cachedPerch.vKey === vKey) {
+        return cachedPerch.pos;
+      }
+      var anc = PTERO_PLATE_ANCHORS[vKey] || PTERO_PLATE_ANCHORS.phone;
+      var fov = 34 * Math.PI / 180;
+      var halfFov = fov * 0.5;
+      var spanY = modelBounds.spanY || 12.27;
+      var radius = modelBounds.radius || 6.63;
+      var distByH, distByW, targetYOffset;
+      if (aspect >= 1.15) {
+        distByH = (spanY * 0.5) / (Math.tan(halfFov) * 0.59);
+        distByW = (radius * 1.16) / (Math.tan(halfFov) * aspect * 0.47);
+        targetYOffset = 0.42;
+      } else if (aspect >= 0.66) {
+        distByH = (spanY * 0.5) / (Math.tan(halfFov) * 0.54);
+        distByW = (radius * 1.14) / (Math.tan(halfFov) * aspect * 0.71);
+        targetYOffset = -0.55;
+      } else {
+        distByH = (spanY * 0.5) / (Math.tan(halfFov) * 0.50);
+        distByW = (radius * 1.14) / (Math.tan(halfFov) * aspect * 0.77);
+        targetYOffset = -1.00;
+      }
+      var dist = Math.max(distByH, distByW);
+      var cy = modelBounds.centerY + targetYOffset;
+      var eye = [0, cy + Math.sin(HERO_PITCH) * dist, Math.cos(HERO_PITCH) * dist];
+
+      // Project plate stone-top pixel into viewport screen coords using time-of-day.js layout math
+      var sx, sy;
+      if (anc.stretch) {
+        sx = anc.px * (w / anc.iw);
+        sy = anc.py * (h / anc.ih);
+      } else {
+        var sc = Math.max(w / anc.iw, h / anc.ih);
+        var bw = Math.ceil(anc.iw * sc);
+        var bh = Math.ceil(anc.ih * sc);
+        var bx = Math.round((w - bw) * anc.fx);
+        var by = Math.round((h - bh) * anc.fy);
+        sx = bx + anc.px * sc;
+        sy = by + anc.py * sc;
+      }
+
+      var nx = (sx / Math.max(1, w)) * 2.0 - 1.0;
+      var ny = 1.0 - (sy / Math.max(1, h)) * 2.0;
+      var tanH = Math.tan(halfFov);
+      // Camera looks from eye [0, cy + sinP*dist, cosP*dist] toward target [0, cy, 0]
+      var cosP = Math.cos(HERO_PITCH), sinP = Math.sin(HERO_PITCH);
+      // Camera orthonormal basis: right = [1, 0, 0], up = [0, cosP, -sinP], back(+Z) = [0, sinP, cosP]
+      var rx = nx * tanH * aspect;
+      var ry = ny * tanH;
+      var rz = -1.0;
+      var dx = rx;
+      var dy = ry * cosP + rz * sinP;
+      var dz = -ry * sinP + rz * cosP;
+      var dl = Math.hypot(dx, dy, dz) || 1;
+      var d = dist * anc.dFrac;
+      var wp = [eye[0] + (dx / dl) * d, eye[1] + (dy / dl) * d, eye[2] + (dz / dl) * d];
+
+      cachedPerch.w = w;
+      cachedPerch.h = h;
+      cachedPerch.vKey = vKey;
+      cachedPerch.pos = wp;
+      return wp;
+    }
+
     function drawList(list, rootMat, vp, eye, timeSec, L) {
       var sunDir = norm3(L.sunDir);
       var rimDir = norm3(L.rimDir);
@@ -1620,8 +2059,14 @@
       var mTmp = new Float32Array(16);
       for (var i = 0; i < list.length; i++) {
         var d = list[i], m = d.mat;
-        mat4Mul(mTmp, rootMat, d.world);
-        gl.uniformMatrix4fv(uni.uModel, false, mTmp);
+        // Pterosaur stays in fixed world space (does not spin with floating island) so its perch
+        // remains anchored to the left foreground stacked stones in the empty-plate background.
+        if (d.creature && d.creature.kind === 'ptero') {
+          gl.uniformMatrix4fv(uni.uModel, false, d.world);
+        } else {
+          mat4Mul(mTmp, rootMat, d.world);
+          gl.uniformMatrix4fv(uni.uModel, false, mTmp);
+        }
         gl.uniform1i(uni.uFxMode, d.fxMode);
         gl.uniform1i(uni.uMatKind, m.kind || 0);
         gl.uniform1i(uni.uIsCreature, d.creature ? 1 : 0);
@@ -1672,7 +2117,9 @@
       }
     }
 
-    function updateCreatures(tSec) {
+    var lastPteroState = null;
+    function updateCreatures(tSec, reduced, perchPos) {
+      lastPteroState = null;
       if (!creatureDrawables.length) return;
       var dtE = 0.02;
       var pteroBodyMat = null;
@@ -1685,13 +2132,11 @@
         var c = d.creature;
         if (c.kind === 'ptero') {
           if (!pteroBodyMat) {
-            var p0 = evalPteroPosGltf(tSec);
-            var p1 = evalPteroPosGltf(tSec + dtE);
-            var vel = [(p1[0] - p0[0]) / dtE, (p1[1] - p0[1]) / dtE, (p1[2] - p0[2]) / dtE];
-            // Positive bank lifts right wing up (banking into CCW left turn)
-            var bank = 0.22 + 0.06 * Math.sin(Math.PI * 2 * (tSec / 9.5));
-            pteroBodyMat = mat4FlightBasis(p0, vel, bank);
-            pteroFlap = evalPteroFlap(tSec);
+            var ps = evalPteroState(tSec, reduced, perchPos);
+            lastPteroState = ps;
+            var baseMat = mat4FlightBasis(ps.pos, ps.dir, ps.bank);
+            pteroBodyMat = mat4Mul(new Float32Array(16), baseMat, mat4Scale(PTERO_SCALE, PTERO_SCALE, PTERO_SCALE));
+            pteroFlap = ps.flap;
           }
           if (c.part === 'wingL' || c.part === 'wingR') {
             var angP = (c.part === 'wingR') ? pteroFlap : -pteroFlap;
@@ -1728,48 +2173,196 @@
       }
     }
 
-    function updateHeroes(tSec, reduced) {
-      // 1. Mecha: gentle breathing + waves every 7.5s for 2.0s (frozen on mec_front when reduced/still)
+    // Scenic rounded-square meadow loop around the castle walls (stays outside |x|,|z|<=2.25 keep
+    // footprint and inside island edge & trees; smoothly dips around front stairs).
+    function evalLawnLoop(phase, rx, rz, dirSign) {
+      var a = phase * dirSign;
+      var c = Math.cos(a), s = Math.sin(a);
+      // Superellipse (p=3.2) hugs the square castle courtyard cleanly without clipping corners or trees
+      var sc = Math.sign(c) * Math.pow(Math.abs(c), 0.72);
+      var ss = Math.sign(s) * Math.pow(Math.abs(s), 0.72);
+      var x = sc * rx;
+      var z = ss * rz;
+      // Gently route around the front stone stair slab (x in [-0.9, 0.9], z > 1.8)
+      if (z > 1.6 && Math.abs(x) < 1.35) {
+        var stairLift = 1.0 - Math.abs(x) / 1.35;
+        z = Math.max(z, 2.75 + stairLift * 0.45);
+      }
+      return [x, 0.0, z];
+    }
+
+    function isViewerLookingAtHero(H, rootMat, cam, sz, now) {
+      if (!rootMat || !cam || !cam.vp || !sz || !sz.w || !sz.h) return false;
+      var wp = transformPointMat4(rootMat, [H.curPos[0], H.curPos[1] + 0.62, H.curPos[2]]);
+      // Hero must be on the viewer-facing side of the castle (not occluded behind the keep)
+      if (wp[2] < -0.6) return false;
+      var ndc = projectToNdc(cam.vp, wp);
+      if (!ndc || ndc[2] < -1 || ndc[2] > 1) return false;
+      var sx = (ndc[0] * 0.5 + 0.5) * sz.w;
+      var sy = (0.5 - ndc[1] * 0.5) * sz.h;
+      var hoverHit = viewerPointer.inside && Math.hypot(viewerPointer.x - sx, viewerPointer.y - sy) < 125;
+      var tapHit = (now - viewerPointer.tapT) < 4200 && Math.hypot(viewerPointer.tapX - sx, viewerPointer.tapY - sy) < 140;
+      var zoomLook = state.zoom >= 1.13 && Math.abs(ndc[0]) < 0.72 && Math.abs(ndc[1]) < 0.72 && wp[2] > 0.6;
+      return hoverHit || tapHit || zoomLook;
+    }
+
+    function updateHeroes(tSec, reduced, dt, rootMat, cam, sz, now) {
       var M = heroes.mecha;
-      M.key = 'mec_front';
-      M.pos[0] = M.basePos[0];
-      M.pos[1] = M.basePos[1];
-      M.pos[2] = M.basePos[2];
-      M.sx = 1;
-      M.sy = 1;
-      M.roll = 0;
-      M.flip = false;
-      M.shim = 0;
-      if (!reduced) {
-        var br = Math.sin(tSec * 2.1);
-        M.sy = 1 + 0.014 * br;
-        M.sx = 1 - 0.006 * br;
-        var wv = ((tSec + 3.0) % 7.5) / 2.0;
-        if (wv < 1.0) {
+      var E = heroes.explorer;
+      var isNight = currentTimeOfDay === 'night';
+      var isSunset = currentTimeOfDay === 'sunset';
+      var moveRate = clamp((dt || 0.016) * 4.2, 0.02, 0.35);
+
+      if (reduced) {
+        // Reduced-motion / ?still: park calmly without running (separated by day, gathered at night)
+        var mRest = isNight ? M.gatherPos : M.basePos;
+        var eRest = isNight ? E.gatherPos : E.basePos;
+        M.key = 'mec_front';
+        M.curPos[0] = M.pos[0] = mRest[0];
+        M.curPos[1] = M.pos[1] = mRest[1];
+        M.curPos[2] = M.pos[2] = mRest[2];
+        M.sx = 1; M.sy = 1; M.roll = 0; M.flip = false; M.shim = 0;
+
+        E.key = 'exp_wave';
+        E.curPos[0] = E.pos[0] = eRest[0];
+        E.curPos[1] = E.pos[1] = eRest[1];
+        E.curPos[2] = E.pos[2] = eRest[2];
+        E.sx = 1; E.sy = 1; E.roll = 0; E.flip = false; E.shim = 0;
+      } else {
+        // Determine if the viewer is looking at explorer or mecha
+        var lookE = isViewerLookingAtHero(E, rootMat, cam, sz, now);
+        var lookM = isViewerLookingAtHero(M, rootMat, cam, sz, now);
+        if (lookE) E.lookHold = Math.min(1, E.lookHold + dt * 4.0);
+        else E.lookHold = Math.max(0, E.lookHold - dt * 1.4);
+        if (lookM) M.lookHold = Math.min(1, M.lookHold + dt * 4.0);
+        else M.lookHold = Math.max(0, M.lookHold - dt * 1.4);
+
+        var wavingE = E.lookHold > 0.35;
+        var wavingM = M.lookHold > 0.35;
+        var pace = isSunset ? 0.84 : 1.0;
+
+        // Target positions:
+        // - Night: gather together (团聚) near the garden lantern; step apart if viewer looks at them
+        // - Day / Sunset: run separately on distinct loops around the castle (counter-rotating, different radii & periods)
+        var targetE, targetM;
+        var velE = [0, 0], velM = [0, 0];
+
+        if (isNight) {
+          targetE = (wavingE || wavingM) ? E.wavePos.slice() : E.gatherPos.slice();
+          targetM = (wavingE || wavingM) ? M.wavePos.slice() : M.gatherPos.slice();
+        } else {
+          // Explorer: CCW outer meadow loop (period ~17.5s)
+          var phE = (tSec * pace / 17.5) * Math.PI * 2 + 1.15;
+          var runE = evalLawnLoop(phE, 3.45, 3.25, 1);
+          var runE2 = evalLawnLoop(phE + 0.05, 3.45, 3.25, 1);
+          velE = [runE2[0] - runE[0], runE2[2] - runE[2]];
+
+          // Mecha: CW inner-garden loop (period ~22.5s, opposite direction so they roam separately)
+          var phM = (tSec * pace / 22.5) * Math.PI * 2 - 0.55;
+          var runM = evalLawnLoop(phM, 2.95, 2.85, -1);
+          var runM2 = evalLawnLoop(phM + 0.05, 2.95, 2.85, -1);
+          velM = [runM2[0] - runM[0], runM2[2] - runM[2]];
+
+          targetE = wavingE ? E.curPos.slice() : runE;
+          targetM = wavingM ? M.curPos.slice() : runM;
+        }
+
+        // If viewer is looking at them (waving), guarantee they stand clearly apart (never clustered)
+        if (wavingE || wavingM) {
+          var sepX = targetE[0] - targetM[0];
+          var sepZ = targetE[2] - targetM[2];
+          var sepD = Math.hypot(sepX, sepZ);
+          if (sepD < 1.65) {
+            var nxS = sepD > 0.01 ? sepX / sepD : -1;
+            var nzS = sepD > 0.01 ? sepZ / sepD : 0;
+            var push = (1.65 - sepD) * 0.52;
+            targetE[0] = clamp(targetE[0] + nxS * push, -4.2, 4.2);
+            targetE[2] = clamp(targetE[2] + nzS * push, -3.9, 3.8);
+            targetM[0] = clamp(targetM[0] - nxS * push, -4.2, 4.2);
+            targetM[2] = clamp(targetM[2] - nzS * push, -3.9, 3.8);
+          }
+        }
+
+        // Smoothly steer current ground positions toward targets
+        var stepE = [targetE[0] - E.curPos[0], targetE[2] - E.curPos[2]];
+        var stepM = [targetM[0] - M.curPos[0], targetM[2] - M.curPos[2]];
+        E.curPos[0] += stepE[0] * moveRate;
+        E.curPos[2] += stepE[1] * moveRate;
+        M.curPos[0] += stepM[0] * moveRate;
+        M.curPos[2] += stepM[1] * moveRate;
+
+        // Compute horizontal travel velocity in screen-right direction so sprite flip matches running direction
+        var cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
+        var spdE = Math.hypot(stepE[0], stepE[1]);
+        var spdM = Math.hypot(stepM[0], stepM[1]);
+
+        // Explorer pose & animation
+        E.pos[0] = E.curPos[0];
+        E.pos[2] = E.curPos[2];
+        E.shim = 0;
+        if (wavingE) {
+          E.key = 'exp_wave';
+          E.flip = false;
+          E.roll = Math.sin(tSec * 5.2) * 0.055;
+          E.sy = 1 + 0.016 * Math.sin(tSec * 3.0);
+          E.sx = 1 - 0.008 * Math.sin(tSec * 3.0);
+          E.pos[1] = Math.max(0.0, Math.sin(tSec * 3.6)) * 0.03;
+        } else if (isNight && spdE < 0.18) {
+          E.key = 'exp_wave';
+          E.flip = false;
+          E.roll = Math.sin(tSec * 1.9) * 0.022;
+          E.sy = 1 + 0.012 * Math.sin(tSec * 2.0);
+          E.sx = 1 - 0.006 * Math.sin(tSec * 2.0);
+          E.pos[1] = 0.0;
+        } else {
+          // Running around the castle (day/sunset, or jogging to night gathering spot)
+          var vxE = isNight ? stepE[0] : velE[0];
+          var vzE = isNight ? stepE[1] : velE[1];
+          var screenDxE = vxE * cosY + vzE * sinY;
+          var strideE = tSec * 9.5 * pace;
+          E.key = 'exp_run';
+          E.flip = screenDxE < -0.002;
+          E.pos[1] = Math.abs(Math.sin(strideE)) * 0.13;
+          E.roll = (E.flip ? 0.045 : -0.045) + Math.sin(strideE * 2.0) * 0.03;
+          E.sy = 1.0 + 0.035 * Math.cos(strideE * 2.0);
+          E.sx = 1.0 - 0.022 * Math.cos(strideE * 2.0);
+        }
+
+        // Mecha pose & animation
+        M.pos[0] = M.curPos[0];
+        M.pos[2] = M.curPos[2];
+        M.shim = 0;
+        if (wavingM) {
           M.key = 'mec_wave';
-          M.roll = Math.sin(wv * Math.PI * 4.0) * 0.045 * Math.min(1.0, bellCurve(wv) * 2.5);
+          M.flip = false;
+          M.roll = Math.sin(tSec * 4.8) * 0.05;
+          M.sy = 1 + 0.015 * Math.sin(tSec * 2.8);
+          M.sx = 1 - 0.007 * Math.sin(tSec * 2.8);
+          M.pos[1] = Math.max(0.0, Math.sin(tSec * 3.2)) * 0.025;
+        } else if (isNight && spdM < 0.18) {
+          var brN = Math.sin(tSec * 1.8);
+          M.key = 'mec_front';
+          M.flip = false;
+          M.sy = 1 + 0.014 * brN;
+          M.sx = 1 - 0.006 * brN;
+          M.roll = Math.sin(tSec * 1.2) * 0.018;
+          M.pos[1] = 0.0;
+        } else {
+          // Running / brisk stride around the castle
+          var vxM = isNight ? stepM[0] : velM[0];
+          var vzM = isNight ? stepM[1] : velM[1];
+          var screenDxM = vxM * cosY + vzM * sinY;
+          var strideM = tSec * 8.4 * pace + 1.3;
+          M.key = 'mec_front';
+          M.flip = screenDxM < -0.002;
+          M.pos[1] = 0.02 + Math.abs(Math.sin(strideM)) * 0.11;
+          M.roll = (M.flip ? 0.04 : -0.04) + Math.sin(strideM * 2.0) * 0.028;
+          M.sy = 1.0 + 0.03 * Math.cos(strideM * 2.0);
+          M.sx = 1.0 - 0.018 * Math.cos(strideM * 2.0);
         }
       }
 
-      // 2. Explorer: stays on the left-front lawn waving (no running ring path in this pass)
-      var E = heroes.explorer;
-      E.key = 'exp_wave';
-      E.pos[0] = E.basePos[0];
-      E.pos[1] = E.basePos[1];
-      E.pos[2] = E.basePos[2];
-      E.sx = 1;
-      E.sy = 1;
-      E.roll = 0;
-      E.flip = false;
-      E.shim = 0;
-      if (!reduced) {
-        E.roll = Math.sin(tSec * 2.6) * 0.028;
-        E.sy = 1 + 0.012 * Math.sin(tSec * 2.4 + 0.8);
-        E.sx = 1 - 0.005 * Math.sin(tSec * 2.4 + 0.8);
-        E.pos[1] = Math.max(0.0, Math.sin(tSec * 1.3)) * 0.018;
-      }
-
-      // 3. Combat: continuous side-to-side patrol behind the keep (parked cleanly on right side when reduced/still)
+      // 3. Combat: continuous side-to-side patrol behind the keep (unchanged)
       var B = heroes.combat;
       B.key = 'combat';
       B.sx = 1;
@@ -1844,6 +2437,48 @@
       gl.uniform3fv(sUni.uPos, pEcho);
       gl.uniform2f(sUni.uSz, 14.6, 12.9);
       gl.uniform1f(sUni.uAlpha, L.liftAlpha * 0.54);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      gl.disableVertexAttribArray(sAtt.q);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+
+    function drawPteroPerchShadow(vp, eye, timeSec, L) {
+      if (!spriteProg || !spriteBuf || sAtt.q < 0 || !lastPteroState || lastPteroState.shadowAlpha <= 0.005) return;
+      var sp = lastPteroState.stone;
+      var sunDir = norm3(L.sunDir);
+      var shPos = [sp[0] - sunDir[0] * 0.08, sp[1], sp[2] - sunDir[2] * 0.06];
+      var dayStrength = currentTimeOfDay === 'night' ? 0.95 : 1.55;
+
+      gl.useProgram(spriteProg);
+      gl.bindBuffer(gl.ARRAY_BUFFER, spriteBuf);
+      gl.enableVertexAttribArray(sAtt.q);
+      gl.vertexAttribPointer(sAtt.q, 2, gl.FLOAT, false, 0, 0);
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, spriteTex || whiteTex);
+      gl.uniform1i(sUni.uTex, 0);
+      gl.uniformMatrix4fv(sUni.uVP, false, vp);
+      gl.uniform3fv(sUni.uEye, eye);
+      gl.uniform1f(sUni.uTime, timeSec);
+      gl.uniform3fv(sUni.uTint, [1, 1, 1]);
+      gl.uniform1f(sUni.uMode, 2.0);
+      gl.uniform4f(sUni.uUV, 0.0, 0.0, 1.0, 1.0);
+      gl.uniform1f(sUni.uRoll, 0.0);
+      gl.uniform1f(sUni.uFlip, 0.0);
+      gl.uniform1f(sUni.uShim, 0.0);
+      gl.uniform3fv(sUni.uPos, shPos);
+      gl.uniform3fv(sUni.uRight, [1, 0, 0]);
+      gl.uniform3fv(sUni.uFwd, [0, 0, 1]);
+      gl.uniform2f(sUni.uSz, 1.50 * PTERO_SCALE, 1.25 * PTERO_SCALE);
+      gl.uniform1f(sUni.uAlpha, lastPteroState.shadowAlpha * dayStrength);
+
+      gl.disable(gl.CULL_FACE);
+      gl.disable(gl.DEPTH_TEST);
+      gl.depthMask(false);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
       gl.disableVertexAttribArray(sAtt.q);
@@ -1943,12 +2578,12 @@
       var sz = resizeCanvas();
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      if (!modelLoaded) return;
+      // Do not gate on modelLoaded: empty-plate stays visible behind canvas and hero sprites
+      // begin drawing as soon as spriteTex is decoded, then the GLB composites over the plate.
+      if (!modelLoaded && !spriteTex) return;
 
       var reduced = stillMode || reduceMq.matches || paused;
       if (!reduced) simTime += dt;
-      updateCreatures(simTime);
-      updateHeroes(simTime, reduced);
 
       // Interpolate lighting on time-of-day transitions
       if (lightTween) {
@@ -2025,31 +2660,46 @@
       var bobY = reduced ? 0 : Math.sin(simTime * 0.85) * 0.085;
       var rootMat = mat4RotateYTranslate(state.yaw, bobY);
       var cam = computeCamera(sz.aspect);
+      lastFrame.vp = cam.vp;
+      lastFrame.rootMat = rootMat;
+      lastFrame.w = sz.w;
+      lastFrame.h = sz.h;
+      lastFrame.eye = cam.eye;
 
-      // Pass 0: Soft premultiplied-alpha under-island lift-shadow in the valley mist (parented to rootMat, behind opaque island)
-      drawUnderShadow(rootMat, cam.vp, cam.eye, simTime, curLight);
+      updateHeroes(simTime, reduced, dt, rootMat, cam, sz, now);
 
-      gl.useProgram(prog);
-      gl.enable(gl.DEPTH_TEST);
-      gl.depthFunc(gl.LEQUAL);
+      if (modelLoaded) {
+        updateCreatures(simTime, reduced, computeStonePerch(sz.w, sz.h));
 
-      // Pass 1: Opaque geometry (overwrites Pass 0 wherever castle/island/creatures sit)
-      gl.disable(gl.BLEND);
-      gl.depthMask(true);
-      drawList(drawablesOpaque, rootMat, cam.vp, cam.eye, simTime, curLight);
+        // Pass 0: Soft premultiplied-alpha under-island lift-shadow in the valley mist
+        drawUnderShadow(rootMat, cam.vp, cam.eye, simTime, curLight);
+        // Pass 0b: Grounded contact shadow on the left foreground stone block under the perched pterosaur
+        drawPteroPerchShadow(cam.vp, cam.eye, simTime, curLight);
 
-      // Pass 2: Translucent water & splash (premultiplied alpha blend over canvas)
-      if (drawablesBlend.length) {
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        gl.depthMask(false);
-        drawList(drawablesBlend, rootMat, cam.vp, cam.eye, simTime, curLight);
-        gl.depthMask(true);
+        gl.useProgram(prog);
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthFunc(gl.LEQUAL);
+
+        // Pass 1: Opaque geometry (overwrites Pass 0 wherever castle/island/creatures sit)
         gl.disable(gl.BLEND);
+        gl.depthMask(true);
+        drawList(drawablesOpaque, rootMat, cam.vp, cam.eye, simTime, curLight);
+
+        // Pass 2: Translucent geometry (premultiplied alpha blend over canvas)
+        if (drawablesBlend.length) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthMask(false);
+          drawList(drawablesBlend, rootMat, cam.vp, cam.eye, simTime, curLight);
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+        }
       }
 
-      // Pass 3: Official Duang character billboard sprites (depth-tested against castle & keep)
-      drawSprites(rootMat, cam.vp, cam.eye, simTime, curLight);
+      // Pass 3: Official Duang character billboard sprites (draws immediately when spriteTex is ready)
+      if (spriteTex) {
+        drawSprites(rootMat, cam.vp, cam.eye, simTime, curLight);
+      }
     }
 
     // Start loading GLB immediately
@@ -2064,6 +2714,8 @@
       getCanvas: function () { return canvas; },
       status: function () { return modelStatus; },
       isLoaded: function () { return modelLoaded; },
+      hasContent: function () { return modelLoaded || !!spriteTex; },
+      flags: function () { return flagTargets; },
       angles: function () { return { yaw: state.yaw, pitch: state.pitch, zoom: state.zoom }; },
       heroes: heroes
     };

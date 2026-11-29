@@ -2,6 +2,7 @@
 
 /* 舞台与空镜背景：背景保持静止，仅 3D 城堡 + 浮空岛底座在前景真实旋转 */
 .stage{cursor:grab;touch-action:none}
+.stage.over-flag{cursor:pointer}
 .stage.dragging{cursor:grabbing}
 .scene{position:absolute;inset:0;z-index:0;overflow:hidden;background:#146cb5;pointer-events:none}
 .tod-cam{position:absolute;inset:0}

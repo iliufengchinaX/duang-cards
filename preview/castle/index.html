@@ -11,6 +11,8 @@
 <link rel="preload" href="assets/time-of-day/empty-desktop-day.webp" as="image" type="image/webp" media="(min-aspect-ratio: 115/100)" fetchpriority="high">
 <link rel="preload" href="assets/time-of-day/empty-ipad-day.webp" as="image" type="image/webp" media="(min-aspect-ratio: 66/100) and (max-aspect-ratio: 115/100)" fetchpriority="high">
 <link rel="preload" href="assets/time-of-day/empty-phone-day.webp" as="image" type="image/webp" media="(max-aspect-ratio: 66/100)" fetchpriority="high">
+<link rel="preload" href="assets/duang-sprites.webp" as="image" type="image/webp" fetchpriority="high">
+<link rel="preload" href="assets/models/castle-island.glb" as="fetch" crossorigin="anonymous">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="time-of-day.css">
 <script>
@@ -70,9 +72,9 @@
   <ol class="menu-list">
     <li style="--i:0"><a href="../../" data-home><span class="n">01</span><span class="en">Home</span><span class="zh">首页</span></a></li>
     <li style="--i:1"><a href="./" aria-current="page"><span class="n">02</span><span class="en">Castle</span><span class="zh">城堡</span></a></li>
-    <li style="--i:2"><a href="../../cards/index.html#english"><span class="n">03</span><span class="en">English</span><span class="zh">英语</span></a></li>
-    <li style="--i:3"><a href="../../cards/index.html#chinese"><span class="n">04</span><span class="en">Chinese</span><span class="zh">语文</span></a></li>
-    <li style="--i:4"><a href="math/"><span class="n">05</span><span class="en">Math</span><span class="zh">数学</span></a></li>
+    <li style="--i:2"><a href="../../eng/lexicon.html"><span class="n">03</span><span class="en">Word Bank</span><span class="zh">英语</span></a></li>
+    <li style="--i:3"><a href="../../cn/pinyin.html"><span class="n">04</span><span class="en">Pinyin</span><span class="zh">语文</span></a></li>
+    <li style="--i:4"><a href="../../math/"><span class="n">05</span><span class="en">Math</span><span class="zh">数学</span></a></li>
     <li style="--i:5"><a href="works/"><span class="n">06</span><span class="en">Works</span><span class="zh">作品</span></a></li>
   </ol>
 </div>
@@ -109,9 +111,9 @@
   <section class="rooms wrap" id="rooms" aria-labelledby="rooms-h">
     <h2 id="rooms-h">城堡里有什么</h2>
     <ul class="room-list">
-      <li><a href="../../cards/index.html#english" style="--b:#DCEEF4;--c:#1B5A6E"><i>ABC</i><span><b>英语</b><small>左前角楼 · 单词点读卡</small></span></a></li>
-      <li><a href="../../cards/index.html#chinese" style="--b:#F3E4DF;--c:#7E3A2E"><i>语</i><span><b>语文</b><small>右前角楼 · 拼音点读卡</small></span></a></li>
-      <li><a href="math/" style="--b:#DDEBD8;--c:#2F5A3A"><i>1+2</i><span><b>数学</b><small>左后角楼 · 准备中</small></span></a></li>
+      <li><a href="../../eng/lexicon.html" style="--b:#DCEEF4;--c:#1B5A6E"><i>ABC</i><span><b>Word Bank</b><small>左前角楼 · 英语词库</small></span></a></li>
+      <li><a href="../../cn/pinyin.html" style="--b:#F3E4DF;--c:#7E3A2E"><i>语</i><span><b>汉语拼音</b><small>右前角楼 · 拼音查阅库</small></span></a></li>
+      <li><a href="../../math/" style="--b:#DDEBD8;--c:#2F5A3A"><i>1+2</i><span><b>数学</b><small>左后角楼 · 10以内分与合</small></span></a></li>
       <li><a href="works/" style="--b:#EFE3CF;--c:#6B4A1E"><i>画</i><span><b>Duang 的作品</b><small>右后角楼 · 画和手工</small></span></a></li>
     </ul>
   </section>
@@ -144,7 +146,15 @@
     var a = e.target.closest('a');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
     if (isSelf(a)) { e.preventDefault(); return; }
-    if (!a.hasAttribute('data-home')) return;
+    if (!a.hasAttribute('data-home')) {
+      var href = a.getAttribute('href') || '';
+      if (embedded && href && href.charAt(0) !== '#' && !a.target) {
+        e.preventDefault();
+        try { window.top.location.href = new URL(href, location.href).href; return; } catch (err) {}
+        location.href = href;
+      }
+      return;
+    }
     e.preventDefault();
     if (embedded) parent.postMessage({ type: 'hd-home' }, location.origin);
     else {
