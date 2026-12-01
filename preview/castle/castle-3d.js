@@ -301,24 +301,58 @@
     { dth: 0.48, dr:  0.08, dz:  0.28, ph: 0.65 }
   ];
 
-  // Pterosaur perches in world space (does not yaw with the floating island) on the left foreground
-  // stacked gray stone blocks painted in the empty-plate background, flies out to arc cleanly over
-  // the 3D floating keep, and returns to the same stones in a smooth 18-second loop.
-  // Default 430x932 portrait fallback; computeStonePerch() refines it for the active viewport & plate.
-  var PTERO_STONE_PERCH = {
-    pos: [-2.52, 4.82, 37.95],
-    look: [0.80, 0.14, -0.58]
+  // Background pterosaur lives in the far-right waterfall mountain region of the empty plate,
+  // rendered on a separate background canvas (#castle-ptero, z-index 1) with a fixed default camera
+  // so castle pinch-zoom / drag / pitch never scales or shifts it.
+  // Anchors match time-of-day.js VARIANTS (rfall right far-mountain waterfall) and stay dFrac > 1.0
+  // (behind the 3D floating island).
+  var PTERO_PERCH_LOOK = [-0.88, 0.06, 0.47];
+  var PTERO_WATERFALL_PATHS = {
+    desktop: {
+      iw: 1984, ih: 992, fx: 0.50, fy: 0.50, stretch: true,
+      // Flat sunlit blocky stone terrace right beside the rfall waterfall crest (1460,352,122x300)
+      perch: [1694, 322, 1.65],
+      look: PTERO_PERCH_LOOK,
+      waypoints: [
+        [1535, 368, 1.50], // Launch left-forward across the upper waterfall crest
+        [1395, 305, 1.52], // Wide turn over the waterfall canyon (well right of the 3D keep)
+        [1455, 185, 1.64], // Climb smoothly into the bright sky above the mountain
+        [1675, 155, 1.76], // High soar above the waterfall summit & clouds
+        [1825, 240, 1.74]  // Curve around the right peak into a smooth landing flare
+      ]
+    },
+    ipad: {
+      iw: 1200, ih: 1600, fx: 0.50, fy: 0.50, stretch: false,
+      // Flat sunlit stone summit directly above rfall (1000,530,150x270), safely inside cover crop
+      perch: [1070, 476, 1.58],
+      look: PTERO_PERCH_LOOK,
+      waypoints: [
+        [965,  515, 1.46], // Launch left-forward past the waterfall lip
+        [865,  470, 1.48], // Wide sweeping turn clear of the castle & flags
+        [875,  355, 1.60], // Climb into the open sky
+        [1015, 315, 1.72], // High soar above the waterfall summit
+        [1098, 392, 1.68]  // Glide down-left onto the stone crown
+      ]
+    },
+    phone: {
+      iw: 1056, ih: 1872, fx: 0.50, fy: 0.49, stretch: false,
+      // Vegetated blocky cliff shoulder left-above rfall (895,575,135x310), visible even under tall 9:19.5 cover crop
+      perch: [910, 562, 1.40],
+      look: PTERO_PERCH_LOOK,
+      waypoints: [
+        [820, 588, 1.32], // Launch left-forward over the waterfall shoulder
+        [735, 535, 1.34], // Sweeping turn cleanly right of the castle spire & flags
+        [745, 430, 1.44], // Climb into the upper sky
+        [840, 390, 1.54], // High glide above the waterfall cliff
+        [904, 468, 1.50]  // Gentle descent back onto the cliff ledge
+      ]
+    }
   };
-  var PTERO_PLATE_ANCHORS = {
-    phone:   { iw: 1056, ih: 1872, fx: 0.50, fy: 0.49, px: 286, py: 1356, dFrac: 0.46, stretch: false },
-    ipad:    { iw: 1200, ih: 1600, fx: 0.50, fy: 0.50, px: 316, py: 1242, dFrac: 0.52, stretch: false },
-    desktop: { iw: 1984, ih: 992,  fx: 0.50, fy: 0.50, px: 138, py: 846,  dFrac: 0.56, stretch: true }
-  };
-  var PTERO_SCALE = 0.85;
-  // GLB FX_Pterosaur body minY is -0.132; lift origin by foot offset so belly/feet rest on the stone top.
+  var PTERO_SCALE = 1.05;
+  // GLB FX_Pterosaur body minY is -0.132; lift origin by foot offset so belly/feet rest on the stone ledge.
   var PTERO_PERCH_FOOT_Y = 0.12;
-  var PTERO_REST_FLAP = 0.14;
-  var PTERO_CYCLE = 18.0;
+  var PTERO_REST_FLAP = 0.18;
+  var PTERO_CYCLE = 19.0;
 
   function evalCatmullRom3(pts, u) {
     var n = pts.length - 3;
@@ -339,75 +373,53 @@
     return { pos: pos, vel: vel };
   }
 
-  function evalPteroState(tSec, reduced, stonePos) {
-    var stone = stonePos || PTERO_STONE_PERCH.pos;
-    var perch = [stone[0], stone[1] + PTERO_PERCH_FOOT_Y * PTERO_SCALE, stone[2]];
-    var look = PTERO_STONE_PERCH.look;
+  function evalPteroState(tSec, reduced, pathData) {
+    var perch = pathData.perch;
+    var look = pathData.look;
 
-    // Reduced-motion / ?still: quietly perched on the left foreground stone stack.
+    // Reduced-motion / ?still: quietly landed on the right waterfall mountain ledge.
     if (reduced) {
       return {
         pos: perch.slice(),
-        stone: stone.slice(),
         dir: look.slice(),
         bank: 0.0,
         flap: PTERO_REST_FLAP,
-        shadowAlpha: 1.0,
         perched: true
       };
     }
 
-    // 18-second loop:
-    //   0.0..3.8s   perch on the left foreground stones
-    //   3.8..17.2s  continuous flight: stones -> climb right -> arc over castle keep -> glide back to stones
-    //   17.2..18.0s settle back on the left stones (blends seamlessly into 0.0..3.8s)
+    // 19-second background waterfall loop:
+    //   0.0..4.2s   landed rest on the right waterfall stone/vegetated ledge
+    //   4.2..18.2s  continuous 3D soaring loop around the waterfall & upper mountain sky
+    //   18.2..19.0s settle back on the ledge (blends seamlessly into 0.0..4.2s)
     var tc = ((tSec % PTERO_CYCLE) + PTERO_CYCLE) % PTERO_CYCLE;
-    var TAKEOFF_T = 3.8;
-    var LAND_T = 17.2;
+    var TAKEOFF_T = 4.2;
+    var LAND_T = 18.2;
 
     if (tc < TAKEOFF_T || tc >= LAND_T) {
       var idleT = tc < TAKEOFF_T ? (tc + (PTERO_CYCLE - LAND_T)) : (tc - LAND_T);
       return {
-        pos: [perch[0], perch[1] + Math.sin(idleT * 1.55) * 0.016, perch[2]],
-        stone: stone.slice(),
+        pos: [perch[0], perch[1] + Math.sin(idleT * 1.55) * 0.018, perch[2]],
         dir: look.slice(),
         bank: 0.0,
-        flap: PTERO_REST_FLAP + 0.022 * Math.sin(idleT * 1.65),
-        shadowAlpha: 1.0,
+        flap: PTERO_REST_FLAP + 0.025 * Math.sin(idleT * 1.65),
         perched: true
       };
     }
 
     var u = clamp((tc - TAKEOFF_T) / (LAND_T - TAKEOFF_T), 0, 1);
-    var su = lerp(u, easeInOutCubic(u), 0.35);
+    var su = lerp(u, easeInOutCubic(u), 0.32);
 
-    // Waypoints in world space: clear of keep (|x|,|z|<=2.2, y<=5.75) and spire (y<=7.51).
-    var midOut = [lerp(perch[0], 4.2, 0.58) + 1.2, Math.max(perch[1], 1.2) + 2.0, lerp(perch[2], 2.8, 0.52)];
-    var midBack = [lerp(-4.2, perch[0], 0.48) - 0.5, Math.max(perch[1], 1.2) + 2.4, lerp(2.8, perch[2], 0.52)];
-    var pPre = [perch[0] - look[0] * 5.0, perch[1] - look[1] * 5.0, perch[2] - look[2] * 5.0];
-    var pPost = [perch[0] + look[0] * 4.5, perch[1] - 1.4, perch[2] + look[2] * 4.5];
-    var pts = [
-      pPre,
-      perch,
-      midOut,
-      [ 4.2, 5.5, 2.8], // Right-front beside upper keep
-      [ 0.0, 8.6, 1.0], // High graceful arc cleanly above castle spire
-      [-4.2, 5.6, 2.8], // Left-front beside upper keep
-      midBack,
-      perch,
-      pPost
-    ];
-
-    var ev = evalCatmullRom3(pts, su);
-    var evNext = evalCatmullRom3(pts, Math.min(1, su + 0.016));
+    var ev = evalCatmullRom3(pathData.pts, su);
+    var evNext = evalCatmullRom3(pathData.pts, Math.min(1, su + 0.014));
     var pos = ev.pos;
     var vel = norm3(ev.vel);
     var velNext = norm3(evNext.vel);
 
     // Smoothly align heading with perched look at takeoff and touchdown flare
     var dir = vel;
-    if (u < 0.12) {
-      dir = norm3(lerp3(look, vel, easeInOutCubic(u / 0.12)));
+    if (u < 0.10) {
+      dir = norm3(lerp3(look, vel, easeInOutCubic(u / 0.10)));
     } else if (u > 0.86) {
       dir = norm3(lerp3(vel, look, easeInOutCubic((u - 0.86) / 0.14)));
     }
@@ -415,29 +427,23 @@
     // Aerodynamic bank derived from horizontal turn curvature (dampened at takeoff/landing)
     var flightEnv = Math.sin(u * Math.PI);
     var turnCrossY = vel[2] * velNext[0] - vel[0] * velNext[2];
-    var bank = clamp(-turnCrossY * 4.8, -0.34, 0.34) * Math.min(1, flightEnv * 2.2);
+    var bank = clamp(-turnCrossY * 4.6, -0.34, 0.34) * Math.min(1, flightEnv * 2.2);
 
-    // Wingbeat: brisk climb on takeoff, relaxed soar over the keep, flare into folded rest on landing
-    var flapPhase = Math.PI * 2 * (tc - TAKEOFF_T) * 1.45;
-    var soarDip = 1.0 - 0.52 * Math.exp(-Math.pow((u - 0.52) / 0.18, 2));
+    // Wingbeat: brisk climb on takeoff, relaxed soar over the mountain sky, flare into folded rest on landing
+    var flapPhase = Math.PI * 2 * (tc - TAKEOFF_T) * 1.48;
+    var soarDip = 1.0 - 0.50 * Math.exp(-Math.pow((u - 0.56) / 0.18, 2));
     var activeFlap = 0.08 + 0.48 * soarDip * Math.sin(flapPhase) - 0.07 * Math.sin(2.0 * flapPhase);
     var takeoffBlend = u < 0.08 ? easeInOutCubic(u / 0.08) : 1.0;
     var landBlend = u > 0.90 ? (1.0 - easeInOutCubic((u - 0.90) / 0.10)) : 1.0;
     var wingBlend = Math.min(takeoffBlend, landBlend);
     var flap = lerp(PTERO_REST_FLAP, activeFlap, wingBlend);
-    pos[1] += Math.sin(flapPhase) * 0.09 * flightEnv;
-
-    var shadowAlpha = 0.0;
-    if (u < 0.07) shadowAlpha = 1.0 - easeInOutCubic(u / 0.07);
-    else if (u > 0.93) shadowAlpha = easeInOutCubic((u - 0.93) / 0.07);
+    pos[1] += Math.sin(flapPhase) * 0.08 * flightEnv;
 
     return {
       pos: pos,
-      stone: stone.slice(),
       dir: dir,
       bank: bank,
       flap: flap,
-      shadowAlpha: shadowAlpha,
       perched: false
     };
   }
@@ -1011,7 +1017,8 @@
       offset += 8;
       if (chunkType === 0x4E4F534A) { // JSON
         var text = new TextDecoder('utf-8').decode(new Uint8Array(arrayBuffer, offset, chunkLen));
-        json = JSON.parse(text);
+        // Strip trailing NUL bytes in case a GLB rebuilder padded the JSON chunk with 0x00 instead of 0x20
+        json = JSON.parse(text.replace(/\0+$/, ''));
       } else if (chunkType === 0x004E4942) { // BIN
         bin = arrayBuffer.slice(offset, offset + chunkLen);
       }
@@ -1103,7 +1110,12 @@
 
     var reduceMq = matchMedia('(prefers-reduced-motion: reduce)');
     var stillMode = false;
-    try { stillMode = new URLSearchParams(location.search).has('still'); } catch (err) {}
+    var flagHitDebug = false;
+    try {
+      var qs = new URLSearchParams(location.search);
+      stillMode = qs.has('still');
+      flagHitDebug = qs.get('flaghit') === '1';
+    } catch (err) {}
     var gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
     var isGL2 = !!gl;
     if (!gl) {
@@ -1173,6 +1185,94 @@
     var whiteTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, whiteTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
+
+    var mainRC = { gl: gl, isGL2: isGL2, att: att, uni: uni, whiteTex: whiteTex, anisoExt: anisoExt, maxAniso: maxAniso };
+
+    // Dedicated background WebGL layer (#castle-ptero, z-index 1) for the far-mountain waterfall
+    // pterosaur. Renders ONLY the GLB pterosaur mesh with a fixed default camera (zoom=1, HERO_PITCH)
+    // so castle zoom/drag/pitch never scales or moves it, and CSS blur applies only to this layer.
+    var pteroCanvas = document.getElementById('castle-ptero');
+    var pteroPipe = (function initPteroPipeline() {
+      if (!pteroCanvas) return null;
+      var pgl = pteroCanvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+      var pIsGL2 = !!pgl;
+      if (!pgl) {
+        pgl = pteroCanvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+        if (pgl) {
+          pgl.getExtension('OES_standard_derivatives');
+          pgl.getExtension('OES_element_index_uint');
+        }
+      }
+      if (!pgl) return null;
+
+      var pAnisoExt = pgl.getExtension('EXT_texture_filter_anisotropic') ||
+        pgl.getExtension('WEBKIT_EXT_texture_filter_anisotropic') ||
+        pgl.getExtension('MOZ_EXT_texture_filter_anisotropic');
+      var pMaxAniso = pAnisoExt ? Math.min(8, pgl.getParameter(pAnisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 4) : 1;
+
+      var pSrc = buildShaders(pIsGL2);
+      function pCompile(type, code) {
+        var sh = pgl.createShader(type);
+        pgl.shaderSource(sh, code);
+        pgl.compileShader(sh);
+        if (!pgl.getShaderParameter(sh, pgl.COMPILE_STATUS)) {
+          console.error('[castle-ptero] Shader compile error:', pgl.getShaderInfoLog(sh));
+          return null;
+        }
+        return sh;
+      }
+      var pvs = pCompile(pgl.VERTEX_SHADER, pSrc.vs);
+      var pfs = pCompile(pgl.FRAGMENT_SHADER, pSrc.fs);
+      if (!pvs || !pfs) return null;
+      var pProg = pgl.createProgram();
+      pgl.attachShader(pProg, pvs);
+      pgl.attachShader(pProg, pfs);
+      pgl.linkProgram(pProg);
+      if (!pgl.getProgramParameter(pProg, pgl.LINK_STATUS)) {
+        console.error('[castle-ptero] Program link error:', pgl.getProgramInfoLog(pProg));
+        return null;
+      }
+
+      var pAtt = {
+        pos: pgl.getAttribLocation(pProg, 'aPos'),
+        norm: pgl.getAttribLocation(pProg, 'aNorm'),
+        uv: pgl.getAttribLocation(pProg, 'aUV')
+      };
+      var pUni = {};
+      [
+        'uModel', 'uVP', 'uTime', 'uFxMode', 'uMatKind', 'uIsCreature', 'uSplashCenter', 'uEye',
+        'uBaseColor', 'uMetallic', 'uRoughness', 'uEmissive', 'uEmissiveStr',
+        'uNormalScale', 'uAlphaCutoff', 'uHasBaseTex', 'uHasNormTex', 'uHasEmTex',
+        'uBaseTex', 'uNormTex', 'uEmTex',
+        'uSunDir', 'uSunCol', 'uSunInt', 'uSkyCol', 'uGndCol', 'uAmbInt', 'uShdCol',
+        'uRimDir', 'uRimCol', 'uRimInt', 'uEmScale', 'uLanternInt', 'uLanternCol',
+        'uFogCol', 'uFogAmt', 'uHazeAmt', 'uUnderAmt', 'uLiftCol', 'uExp', 'uWrap', 'uAoStr', 'uNormBoost', 'uAlbedoCont',
+        'uWarmth', 'uSat', 'uCont'
+      ].forEach(function (k) { pUni[k] = pgl.getUniformLocation(pProg, k); });
+
+      var pWhiteTex = pgl.createTexture();
+      pgl.bindTexture(pgl.TEXTURE_2D, pWhiteTex);
+      pgl.texImage2D(pgl.TEXTURE_2D, 0, pgl.RGBA, 1, 1, 0, pgl.RGBA, pgl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
+
+      return {
+        canvas: pteroCanvas,
+        gl: pgl,
+        isGL2: pIsGL2,
+        prog: pProg,
+        att: pAtt,
+        uni: pUni,
+        whiteTex: pWhiteTex,
+        anisoExt: pAnisoExt,
+        maxAniso: pMaxAniso,
+        drawablesOpaque: [],
+        drawablesBlend: [],
+        creatureDrawables: [],
+        texCache: {},
+        matCache: {},
+        lastW: 0,
+        lastH: 0
+      };
+    })();
 
     // Sprite billboard program & quad VBO for the three official Duang characters
     var spriteSrc = buildSpriteShaders(isGL2);
@@ -1248,28 +1348,119 @@
       img.src = 'assets/duang-sprites.webp';
     })();
 
+    // Optional query-param-only debug overlay (?flaghit=1) showing the four turret hit volumes
+    var debugBox = null;
+    if (flagHitDebug) {
+      (function initFlagHitDebugPipeline() {
+        var vsHeader = isGL2
+          ? '#version 300 es\n#define ATTR in\n'
+          : 'precision highp float;\n#define ATTR attribute\n';
+        var fsHeader = isGL2
+          ? '#version 300 es\nprecision highp float;\nout vec4 fragOut;\n#define OUTCOLOR fragOut\n'
+          : 'precision highp float;\n#define OUTCOLOR gl_FragColor\n';
+        var dvs = compile(gl.VERTEX_SHADER, vsHeader + [
+          'precision highp float;',
+          'ATTR vec3 aCorner;',
+          'uniform mat4 uMVP;',
+          'uniform vec3 uBoxMin;',
+          'uniform vec3 uBoxMax;',
+          'void main() {',
+          '  vec3 p = mix(uBoxMin, uBoxMax, aCorner);',
+          '  gl_Position = uMVP * vec4(p, 1.0);',
+          '}'
+        ].join('\n'));
+        var dfs = compile(gl.FRAGMENT_SHADER, fsHeader + [
+          'uniform vec4 uColor;',
+          'void main() {',
+          '  OUTCOLOR = vec4(uColor.rgb * uColor.a, uColor.a);',
+          '}'
+        ].join('\n'));
+        if (!dvs || !dfs) return;
+        var dp = gl.createProgram();
+        gl.attachShader(dp, dvs);
+        gl.attachShader(dp, dfs);
+        gl.linkProgram(dp);
+        if (!gl.getProgramParameter(dp, gl.LINK_STATUS)) {
+          console.error('[castle-3d] FlagHit debug program link error:', gl.getProgramInfoLog(dp));
+          return;
+        }
+        var fillBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, fillBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+          0,0,0, 1,0,0, 1,1,0,  0,0,0, 1,1,0, 0,1,0,
+          0,0,1, 1,0,1, 1,1,1,  0,0,1, 1,1,1, 0,1,1,
+          0,0,0, 0,0,1, 0,1,1,  0,0,0, 0,1,1, 0,1,0,
+          1,0,0, 1,0,1, 1,1,1,  1,0,0, 1,1,1, 1,1,0,
+          0,0,0, 1,0,0, 1,0,1,  0,0,0, 1,0,1, 0,0,1,
+          0,1,0, 1,1,0, 1,1,1,  0,1,0, 1,1,1, 0,1,1
+        ]), gl.STATIC_DRAW);
+
+        var lineBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+          0,0,0, 1,0,0,  1,0,0, 1,0,1,  1,0,1, 0,0,1,  0,0,1, 0,0,0,
+          0,1,0, 1,1,0,  1,1,0, 1,1,1,  1,1,1, 0,1,1,  0,1,1, 0,1,0,
+          0,0,0, 0,1,0,  1,0,0, 1,1,0,  1,0,1, 1,1,1,  0,0,1, 0,1,1
+        ]), gl.STATIC_DRAW);
+
+        debugBox = {
+          prog: dp,
+          aCorner: gl.getAttribLocation(dp, 'aCorner'),
+          uMVP: gl.getUniformLocation(dp, 'uMVP'),
+          uBoxMin: gl.getUniformLocation(dp, 'uBoxMin'),
+          uBoxMax: gl.getUniformLocation(dp, 'uBoxMax'),
+          uColor: gl.getUniformLocation(dp, 'uColor'),
+          fillBuf: fillBuf,
+          lineBuf: lineBuf,
+          colors: {
+            english: [0.18, 0.88, 0.36],
+            chinese: [0.95, 0.62, 0.18],
+            math:    [0.96, 0.25, 0.28],
+            works:   [0.25, 0.76, 1.00]
+          }
+        };
+      })();
+    }
+
     // Three official Duang characters in island/model glTF Y-up space (x, y_up, z = -y_blender)
+    // Explorer (探险) and Mecha (机甲) have independent routes, schedules, and action timers (no night reunion).
     var heroes = {
       mecha: {
         name: 'mecha',
         key: 'mec_front',
-        basePos: [-2.12, 0.0, 2.55], // Calm lawn pose (reduced / still)
-        gatherPos: [-1.84, 0.0, 2.84], // Night gathering (团聚) near warm garden lantern
-        wavePos: [-1.52, 0.0, 2.90], // Separated wave spot when viewer looks at them
-        pos: [-2.12, 0.0, 2.55],
-        curPos: [-2.12, 0.0, 2.55],
+        basePos: [2.35, 0.0, 3.48], // Calm right-front lawn pose (day still)
+        pos: [3.28, 0.0, -0.25],
+        curPos: [3.28, 0.0, -0.25],
+        routeU: 0.74,
+        walkPeriod: 11.8, // + 7.0s pauses = ~18.8s total right-half figure-8 cycle
+        pauseRem: 0,
+        wavePeriod: 19.3,
+        waveDur: 2.1,
+        waveRem: 0,
+        nextWaveT: 10.9, // Phase offset B (large gap from Explorer's 3.8s)
+        lastWaveEndT: -10,
         lookHold: 0,
+        waving: false,
+        paused: false,
         sx: 1, sy: 1, roll: 0, flip: false, shim: 0, shadow: 1
       },
       explorer: {
         name: 'explorer',
-        key: 'exp_wave',
-        basePos: [-3.28, 0.0, 2.24], // Calm lawn pose (spaced apart from mecha)
-        gatherPos: [-2.54, 0.0, 2.74], // Night gathering (团聚) beside mecha
-        wavePos: [-3.28, 0.0, 2.56], // Separated wave spot when viewer looks at them
-        pos: [-3.28, 0.0, 2.24],
-        curPos: [-3.28, 0.0, 2.24],
+        key: 'exp_run',
+        basePos: [-3.25, 0.0, 3.15], // Calm left-front lawn pose (day still)
+        pos: [-2.95, 0.0, 3.45],
+        curPos: [-2.95, 0.0, 3.45],
+        routeU: 0.04,
+        walkPeriod: 21.3, // + 5.9s pauses = ~27.2s total left-half CCW meandering cycle
+        pauseRem: 0,
+        wavePeriod: 13.7,
+        waveDur: 1.6,
+        waveRem: 0,
+        nextWaveT: 3.8, // Phase offset A
+        lastWaveEndT: -10,
         lookHold: 0,
+        waving: false,
+        paused: false,
         sx: 1, sy: 1, roll: 0, flip: false, shim: 0, shadow: 1
       },
       combat: {
@@ -1286,12 +1477,22 @@
     //   FX_FlagBrown (right-front, +X +Z) -> Chinese (汉语拼音)
     //   FX_FlagRed   (left-back, -X -Z)   -> Math (10以内分与合)
     //   FX_FlagArt   (right-back, +X -Z)  -> Works (Duang 的作品)
+    // FX_FlagMain (large keep roof flag) is intentionally omitted and has no hit volume.
     var FLAG_ROUTES = {
       fx_flaggreen: { id: 'english', label: '英语 · Word Bank', href: '../../eng/lexicon.html' },
       fx_flagbrown: { id: 'chinese', label: '语文 · 汉语拼音', href: '../../cn/pinyin.html' },
       fx_flagred:   { id: 'math',    label: '数学 · 10以内分与合', href: '../../math/' },
       fx_flagart:   { id: 'works',   label: '作品 · Duang 的作品', href: 'works/' }
     };
+    // Corner red turret roof AABBs in model space (hipped roof: eaves y=2.260, peak y=3.250),
+    // unioned with each routed flag's mesh AABB so tapping the flag or its turret roof corner hits.
+    var TURRET_ROOF_BOUNDS = {
+      fx_flaggreen: { min: [-1.995, 2.260,  1.005], max: [-1.005, 3.250,  1.995] },
+      fx_flagbrown: { min: [ 1.005, 2.260,  1.005], max: [ 1.995, 3.250,  1.995] },
+      fx_flagred:   { min: [-1.995, 2.260, -1.995], max: [-1.005, 3.250, -1.005] },
+      fx_flagart:   { min: [ 1.005, 2.260, -1.995], max: [ 1.995, 3.250, -1.005] }
+    };
+    var FLAG_HIT_PAD = 0.10;
     var flagTargets = [];
 
     var drawablesOpaque = [];
@@ -1322,26 +1523,31 @@
       return 0;
     }
 
-    function createTexture(img, wrapRepeat) {
-      var tex = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      var canMip = isGL2 || (isPow2(img.width) && isPow2(img.height));
+    function createTextureOn(rc, img, wrapRepeat) {
+      var g = rc.gl;
+      var tex = g.createTexture();
+      g.bindTexture(g.TEXTURE_2D, tex);
+      g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false);
+      g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img);
+      var canMip = rc.isGL2 || (isPow2(img.width) && isPow2(img.height));
       if (canMip) {
-        gl.generateMipmap(gl.TEXTURE_2D);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        g.generateMipmap(g.TEXTURE_2D);
+        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
       } else {
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
       }
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      var wrap = (wrapRepeat && canMip) ? gl.REPEAT : gl.CLAMP_TO_EDGE;
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
-      if (anisoExt && maxAniso > 1) {
-        gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+      var wrap = (wrapRepeat && canMip) ? g.REPEAT : g.CLAMP_TO_EDGE;
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, wrap);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, wrap);
+      if (rc.anisoExt && rc.maxAniso > 1) {
+        g.texParameterf(g.TEXTURE_2D, rc.anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, rc.maxAniso);
       }
       return tex;
+    }
+
+    function createTexture(img, wrapRepeat) {
+      return createTextureOn(mainRC, img, wrapRepeat);
     }
 
     function loadModel(url) {
@@ -1395,6 +1601,48 @@
               doubleSided: !!mDef.doubleSided
             };
           });
+
+          function getPteroTexture(texIdx) {
+            if (!pteroPipe || texIdx == null) return null;
+            if (pteroPipe.texCache[texIdx]) return pteroPipe.texCache[texIdx];
+            var tDef = gltf.textures && gltf.textures[texIdx];
+            if (!tDef) return null;
+            var im = imgs[tDef.source];
+            if (!im) return null;
+            var tex = createTextureOn(pteroPipe, im, false);
+            pteroPipe.texCache[texIdx] = tex;
+            return tex;
+          }
+
+          function getPteroMaterial(matIdx) {
+            if (!pteroPipe) return null;
+            var key = matIdx != null ? String(matIdx) : 'default';
+            if (pteroPipe.matCache[key]) return pteroPipe.matCache[key];
+            var mDef = matIdx != null ? gltf.materials[matIdx] : null;
+            var baseMat = matIdx != null ? mats[matIdx] : {
+              name: '', kind: 0, baseColor: [0.8, 0.8, 0.8, 1], metallic: 0, roughness: 0.8,
+              normScale: 1, emissive: [0, 0, 0], emissiveStr: 0, alphaMode: 'OPAQUE', alphaCutoff: 0, doubleSided: false
+            };
+            var pbr = (mDef && mDef.pbrMetallicRoughness) || {};
+            var pMat = {
+              name: baseMat.name,
+              kind: baseMat.kind,
+              baseColor: baseMat.baseColor,
+              metallic: baseMat.metallic,
+              roughness: baseMat.roughness,
+              baseTex: pbr.baseColorTexture ? getPteroTexture(pbr.baseColorTexture.index) : null,
+              normTex: (mDef && mDef.normalTexture) ? getPteroTexture(mDef.normalTexture.index) : null,
+              normScale: baseMat.normScale,
+              emTex: (mDef && mDef.emissiveTexture) ? getPteroTexture(mDef.emissiveTexture.index) : null,
+              emissive: baseMat.emissive,
+              emissiveStr: baseMat.emissiveStr,
+              alphaMode: baseMat.alphaMode,
+              alphaCutoff: baseMat.alphaCutoff,
+              doubleSided: baseMat.doubleSided
+            };
+            pteroPipe.matCache[key] = pMat;
+            return pMat;
+          }
 
           var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZ = 1e9, maxZ = -1e9;
           var spMinX = 1e9, spMaxX = -1e9, spMinZ = 1e9, spMaxZ = -1e9;
@@ -1481,17 +1729,87 @@
                     }
                   }
                   if (fRoute && fMaxX > fMinX) {
-                    var pad = 0.26;
+                    var flagKey = (nd.name || mesh.name || '').toLowerCase();
+                    var roof = TURRET_ROOF_BOUNDS[flagKey];
+                    var uMinX = roof ? Math.min(fMinX, roof.min[0]) : fMinX;
+                    var uMinY = roof ? Math.min(fMinY, roof.min[1]) : fMinY;
+                    var uMinZ = roof ? Math.min(fMinZ, roof.min[2]) : fMinZ;
+                    var uMaxX = roof ? Math.max(fMaxX, roof.max[0]) : fMaxX;
+                    var uMaxY = roof ? Math.max(fMaxY, roof.max[1]) : fMaxY;
+                    var uMaxZ = roof ? Math.max(fMaxZ, roof.max[2]) : fMaxZ;
+                    var pad = FLAG_HIT_PAD;
+                    var hMin = [uMinX - pad, uMinY - pad, uMinZ - pad];
+                    var hMax = [uMaxX + pad, uMaxY + pad, uMaxZ + pad];
                     flagTargets.push({
                       id: fRoute.id,
                       name: nd.name || mesh.name || '',
                       label: fRoute.label,
                       href: fRoute.href,
-                      min: [fMinX - pad, fMinY - pad, fMinZ - pad],
-                      max: [fMaxX + pad, fMaxY + pad, fMaxZ + pad],
-                      center: [(fMinX + fMaxX) * 0.5, (fMinY + fMaxY) * 0.5, (fMinZ + fMaxZ) * 0.5]
+                      min: hMin,
+                      max: hMax,
+                      center: [(hMin[0] + hMax[0]) * 0.5, (hMin[1] + hMax[1]) * 0.5, (hMin[2] + hMax[2]) * 0.5],
+                      flagCenter: [(fMinX + fMaxX) * 0.5, (fMinY + fMaxY) * 0.5, (fMinZ + fMaxZ) * 0.5]
                     });
                   }
+                }
+
+                var creatureMeta = null;
+                if (cInfoFinal) {
+                  creatureMeta = {
+                    kind: cInfoFinal.kind,
+                    idx: cInfoFinal.idx,
+                    part: cInfoFinal.part,
+                    hinge: nd.translation ? nd.translation.slice() : [0, 0, 0],
+                    baseWorld: world
+                  };
+                }
+
+                // Route FX_Pterosaur exclusively to the separate background WebGL layer (#castle-ptero)
+                // so it is never drawn in the zoomed/yawed #castle-3d pass.
+                var isPtero = !!(creatureMeta && creatureMeta.kind === 'ptero');
+                if (isPtero) {
+                  if (!pteroPipe) return;
+                  var pgl = pteroPipe.gl;
+                  var pPosBuf = pgl.createBuffer();
+                  pgl.bindBuffer(pgl.ARRAY_BUFFER, pPosBuf);
+                  pgl.bufferData(pgl.ARRAY_BUFFER, posA.data, pgl.STATIC_DRAW);
+
+                  var pNormBuf = pgl.createBuffer();
+                  pgl.bindBuffer(pgl.ARRAY_BUFFER, pNormBuf);
+                  pgl.bufferData(pgl.ARRAY_BUFFER, normA.data, pgl.STATIC_DRAW);
+
+                  var pUvBuf = pgl.createBuffer();
+                  pgl.bindBuffer(pgl.ARRAY_BUFFER, pUvBuf);
+                  pgl.bufferData(pgl.ARRAY_BUFFER, uvA.data, pgl.STATIC_DRAW);
+
+                  var pIdxBuf = null, pIdxCount = posA.count, pIdxType = 0;
+                  if (prim.indices != null) {
+                    var pInd = readAccessorIndices(gltf, bin, prim.indices);
+                    pIdxBuf = pgl.createBuffer();
+                    pgl.bindBuffer(pgl.ELEMENT_ARRAY_BUFFER, pIdxBuf);
+                    pgl.bufferData(pgl.ELEMENT_ARRAY_BUFFER, pInd.data, pgl.STATIC_DRAW);
+                    pIdxCount = pInd.count;
+                    pIdxType = pInd.glType;
+                  }
+
+                  var pMat = getPteroMaterial(prim.material);
+                  var pItem = {
+                    name: nd.name || mesh.name || '',
+                    world: world,
+                    posBuf: pPosBuf,
+                    normBuf: pNormBuf,
+                    uvBuf: pUvBuf,
+                    idxBuf: pIdxBuf,
+                    idxCount: pIdxCount,
+                    idxType: pIdxType,
+                    mat: pMat,
+                    fxMode: fxMode || classifyFx(pMat.name),
+                    creature: creatureMeta
+                  };
+                  pteroPipe.creatureDrawables.push(pItem);
+                  if (pMat.alphaMode === 'BLEND') pteroPipe.drawablesBlend.push(pItem);
+                  else pteroPipe.drawablesOpaque.push(pItem);
+                  return;
                 }
 
                 var posBuf = gl.createBuffer();
@@ -1521,16 +1839,6 @@
                   baseTex: null, normTex: null, normScale: 1, emTex: null,
                   emissive: [0, 0, 0], emissiveStr: 0, alphaMode: 'OPAQUE', alphaCutoff: 0, doubleSided: false
                 };
-                var creatureMeta = null;
-                if (cInfoFinal) {
-                  creatureMeta = {
-                    kind: cInfoFinal.kind,
-                    idx: cInfoFinal.idx,
-                    part: cInfoFinal.part,
-                    hinge: nd.translation ? nd.translation.slice() : [0, 0, 0],
-                    baseWorld: world
-                  };
-                }
                 var item = {
                   name: nd.name || mesh.name || '',
                   world: world,
@@ -1678,21 +1986,73 @@
       }
       if (best) return best;
 
-      // Fallback screen-space tolerance for narrow viewing angles / touch taps
-      var hitPx = isTouch ? 34 : 24;
-      var bestD = hitPx;
+      // Fallback screen-space tolerance for narrow viewing angles / touch taps:
+      // project each enlarged hit volume (8 AABB corners + centers) into a 2D screen rect
+      // and test pointer distance against that rect with modest pixel slop (closest / front-most wins).
+      var slopPx = isTouch ? 18 : 10;
+      var bestD = 1e9;
       var bestDepth = 1e9;
       for (var j = 0; j < flagTargets.length; j++) {
         var f2 = flagTargets[j];
-        var wp = transformPointMat4(lastFrame.rootMat, f2.center);
-        var ndc = projectToNdc(lastFrame.vp, wp);
-        if (!ndc || ndc[2] < -1 || ndc[2] > 1) continue;
-        var fx = (ndc[0] * 0.5 + 0.5) * rect.width;
-        var fy = (0.5 - ndc[1] * 0.5) * rect.height;
-        var dPx = Math.hypot(sx - fx, sy - fy);
-        if (dPx < bestD || (Math.abs(dPx - bestD) < 4 && ndc[3] < bestDepth)) {
+        var bMin = f2.min, bMax = f2.max;
+        var minSx = 1e9, minSy = 1e9, maxSx = -1e9, maxSy = -1e9;
+        var validPts = 0;
+        var minW = 1e9;
+        for (var cx = 0; cx < 2; cx++) {
+          for (var cy = 0; cy < 2; cy++) {
+            for (var cz = 0; cz < 2; cz++) {
+              var wp = transformPointMat4(lastFrame.rootMat, [
+                cx ? bMax[0] : bMin[0],
+                cy ? bMax[1] : bMin[1],
+                cz ? bMax[2] : bMin[2]
+              ]);
+              var ndc = projectToNdc(lastFrame.vp, wp);
+              if (!ndc || ndc[2] < -1 || ndc[2] > 1) continue;
+              var px = (ndc[0] * 0.5 + 0.5) * rect.width;
+              var py = (0.5 - ndc[1] * 0.5) * rect.height;
+              if (px < minSx) minSx = px;
+              if (px > maxSx) maxSx = px;
+              if (py < minSy) minSy = py;
+              if (py > maxSy) maxSy = py;
+              if (ndc[3] < minW) minW = ndc[3];
+              validPts++;
+            }
+          }
+        }
+        var centerW = minW;
+        var cWp = transformPointMat4(lastFrame.rootMat, f2.center);
+        var cNdc = projectToNdc(lastFrame.vp, cWp);
+        if (cNdc && cNdc[2] >= -1 && cNdc[2] <= 1) {
+          var cpx = (cNdc[0] * 0.5 + 0.5) * rect.width;
+          var cpy = (0.5 - cNdc[1] * 0.5) * rect.height;
+          if (cpx < minSx) minSx = cpx;
+          if (cpx > maxSx) maxSx = cpx;
+          if (cpy < minSy) minSy = cpy;
+          if (cpy > maxSy) maxSy = cpy;
+          centerW = cNdc[3];
+          validPts++;
+        }
+        if (f2.flagCenter) {
+          var fWp = transformPointMat4(lastFrame.rootMat, f2.flagCenter);
+          var fNdc = projectToNdc(lastFrame.vp, fWp);
+          if (fNdc && fNdc[2] >= -1 && fNdc[2] <= 1) {
+            var fpx = (fNdc[0] * 0.5 + 0.5) * rect.width;
+            var fpy = (0.5 - fNdc[1] * 0.5) * rect.height;
+            if (fpx < minSx) minSx = fpx;
+            if (fpx > maxSx) maxSx = fpx;
+            if (fpy < minSy) minSy = fpy;
+            if (fpy > maxSy) maxSy = fpy;
+            validPts++;
+          }
+        }
+        if (!validPts) continue;
+        var dx = sx < minSx ? (minSx - sx) : (sx > maxSx ? (sx - maxSx) : 0);
+        var dy = sy < minSy ? (minSy - sy) : (sy > maxSy ? (sy - maxSy) : 0);
+        var dPx = Math.hypot(dx, dy);
+        if (dPx > slopPx) continue;
+        if (!best || (Math.abs(dPx - bestD) <= 6 ? centerW < bestDepth : dPx < bestD)) {
           bestD = dPx;
-          bestDepth = ndc[3];
+          bestDepth = centerW;
           best = f2;
         }
       }
@@ -1911,14 +2271,20 @@
         canvas.width = pw; canvas.height = ph;
         gl.viewport(0, 0, pw, ph);
       }
+      if (pteroPipe && (pw !== pteroPipe.lastW || ph !== pteroPipe.lastH)) {
+        pteroPipe.lastW = pw; pteroPipe.lastH = ph;
+        pteroPipe.canvas.width = pw; pteroPipe.canvas.height = ph;
+        pteroPipe.gl.viewport(0, 0, pw, ph);
+      }
       return { w: w, h: h, aspect: w / Math.max(1, h) };
     }
 
-    function computeCamera(aspect) {
+    function computeCameraParams(aspect) {
       var fov = 34 * Math.PI / 180;
-      var spanY = modelBounds.spanY || 10.5;
-      var radius = modelBounds.radius || 4.0;
+      var spanY = modelBounds.spanY || 12.27;
+      var radius = modelBounds.radius || 6.63;
       var halfFov = fov * 0.5;
+      var vKey = aspect >= 1.15 ? 'desktop' : (aspect >= 0.66 ? 'ipad' : 'phone');
 
       // Target screen coverage matching reference renders (pulled back gently for the wider floating island):
       // Higher cy moves model DOWN on screen; lower cy moves model UP on screen.
@@ -1940,212 +2306,257 @@
         targetYOffset = -1.00;
       }
 
-      var dist = Math.max(distByH, distByW) / state.zoom;
-      var cy = modelBounds.centerY + targetYOffset;
+      return {
+        fov: fov,
+        halfFov: halfFov,
+        dist0: Math.max(distByH, distByW),
+        cy: modelBounds.centerY + targetYOffset,
+        aspect: aspect,
+        vKey: vKey
+      };
+    }
+
+    // Live interactive camera for #castle-3d (responds to state.zoom and state.pitch)
+    function computeCamera(aspect) {
+      var p = computeCameraParams(aspect);
+      var dist = p.dist0 / state.zoom;
       var eye = [
         0,
-        cy + Math.sin(state.pitch) * dist,
+        p.cy + Math.sin(state.pitch) * dist,
         Math.cos(state.pitch) * dist
       ];
-      var target = [0, cy, 0];
-      var proj = mat4Perspective(fov, aspect, 0.25, 220.0);
+      var target = [0, p.cy, 0];
+      var proj = mat4Perspective(p.fov, aspect, 0.25, 220.0);
       var view = mat4LookAt(eye, target, [0, 1, 0]);
       var vp = mat4Mul(new Float32Array(16), proj, view);
       return { eye: eye, vp: vp };
     }
 
-    var cachedPerch = { w: 0, h: 0, vKey: '', pos: PTERO_STONE_PERCH.pos.slice() };
-    function computeStonePerch(w, h) {
-      var aspect = w / Math.max(1, h);
-      var vKey = aspect >= 1.15 ? 'desktop' : (aspect >= 0.66 ? 'ipad' : 'phone');
-      if (cachedPerch.w === w && cachedPerch.h === h && cachedPerch.vKey === vKey) {
-        return cachedPerch.pos;
-      }
-      var anc = PTERO_PLATE_ANCHORS[vKey] || PTERO_PLATE_ANCHORS.phone;
-      var fov = 34 * Math.PI / 180;
-      var halfFov = fov * 0.5;
-      var spanY = modelBounds.spanY || 12.27;
-      var radius = modelBounds.radius || 6.63;
-      var distByH, distByW, targetYOffset;
-      if (aspect >= 1.15) {
-        distByH = (spanY * 0.5) / (Math.tan(halfFov) * 0.59);
-        distByW = (radius * 1.16) / (Math.tan(halfFov) * aspect * 0.47);
-        targetYOffset = 0.42;
-      } else if (aspect >= 0.66) {
-        distByH = (spanY * 0.5) / (Math.tan(halfFov) * 0.54);
-        distByW = (radius * 1.14) / (Math.tan(halfFov) * aspect * 0.71);
-        targetYOffset = -0.55;
-      } else {
-        distByH = (spanY * 0.5) / (Math.tan(halfFov) * 0.50);
-        distByW = (radius * 1.14) / (Math.tan(halfFov) * aspect * 0.77);
-        targetYOffset = -1.00;
-      }
-      var dist = Math.max(distByH, distByW);
-      var cy = modelBounds.centerY + targetYOffset;
-      var eye = [0, cy + Math.sin(HERO_PITCH) * dist, Math.cos(HERO_PITCH) * dist];
-
-      // Project plate stone-top pixel into viewport screen coords using time-of-day.js layout math
-      var sx, sy;
-      if (anc.stretch) {
-        sx = anc.px * (w / anc.iw);
-        sy = anc.py * (h / anc.ih);
-      } else {
-        var sc = Math.max(w / anc.iw, h / anc.ih);
-        var bw = Math.ceil(anc.iw * sc);
-        var bh = Math.ceil(anc.ih * sc);
-        var bx = Math.round((w - bw) * anc.fx);
-        var by = Math.round((h - bh) * anc.fy);
-        sx = bx + anc.px * sc;
-        sy = by + anc.py * sc;
-      }
-
-      var nx = (sx / Math.max(1, w)) * 2.0 - 1.0;
-      var ny = 1.0 - (sy / Math.max(1, h)) * 2.0;
-      var tanH = Math.tan(halfFov);
-      // Camera looks from eye [0, cy + sinP*dist, cosP*dist] toward target [0, cy, 0]
-      var cosP = Math.cos(HERO_PITCH), sinP = Math.sin(HERO_PITCH);
-      // Camera orthonormal basis: right = [1, 0, 0], up = [0, cosP, -sinP], back(+Z) = [0, sinP, cosP]
-      var rx = nx * tanH * aspect;
-      var ry = ny * tanH;
-      var rz = -1.0;
-      var dx = rx;
-      var dy = ry * cosP + rz * sinP;
-      var dz = -ry * sinP + rz * cosP;
-      var dl = Math.hypot(dx, dy, dz) || 1;
-      var d = dist * anc.dFrac;
-      var wp = [eye[0] + (dx / dl) * d, eye[1] + (dy / dl) * d, eye[2] + (dz / dl) * d];
-
-      cachedPerch.w = w;
-      cachedPerch.h = h;
-      cachedPerch.vKey = vKey;
-      cachedPerch.pos = wp;
-      return wp;
+    // Fixed background camera for #castle-ptero (locked to default zoom=1.0, HERO_PITCH, no user yaw)
+    function computeBgCamera(aspect) {
+      var p = computeCameraParams(aspect);
+      var dist = p.dist0;
+      var eye = [
+        0,
+        p.cy + Math.sin(HERO_PITCH) * dist,
+        Math.cos(HERO_PITCH) * dist
+      ];
+      var target = [0, p.cy, 0];
+      var proj = mat4Perspective(p.fov, aspect, 0.25, 360.0);
+      var view = mat4LookAt(eye, target, [0, 1, 0]);
+      var vp = mat4Mul(new Float32Array(16), proj, view);
+      return { eye: eye, vp: vp, dist: dist, cy: p.cy, halfFov: p.halfFov, aspect: aspect, vKey: p.vKey };
     }
 
-    function drawList(list, rootMat, vp, eye, timeSec, L) {
+    var cachedWaterfallPath = { w: 0, h: 0, vKey: '', data: null };
+    function computeWaterfallPath(w, h, bgCam) {
+      var vKey = bgCam.vKey;
+      if (cachedWaterfallPath.w === w && cachedWaterfallPath.h === h && cachedWaterfallPath.vKey === vKey && cachedWaterfallPath.data) {
+        return cachedWaterfallPath.data;
+      }
+      var cfg = PTERO_WATERFALL_PATHS[vKey] || PTERO_WATERFALL_PATHS.desktop;
+      var tanH = Math.tan(bgCam.halfFov);
+      var cosP = Math.cos(HERO_PITCH), sinP = Math.sin(HERO_PITCH);
+      var eye = bgCam.eye;
+      var dist = bgCam.dist;
+      var aspect = bgCam.aspect;
+
+      // Project plate pixel into viewport screen coords using time-of-day.js layout math,
+      // then unproject along the fixed default background camera ray at depth dist * dFrac (dFrac > 1).
+      var sc = cfg.stretch ? 1 : Math.max(w / cfg.iw, h / cfg.ih);
+      var bw = cfg.stretch ? w : Math.ceil(cfg.iw * sc);
+      var bh = cfg.stretch ? h : Math.ceil(cfg.ih * sc);
+      var bx = cfg.stretch ? 0 : Math.round((w - bw) * cfg.fx);
+      var by = cfg.stretch ? 0 : Math.round((h - bh) * cfg.fy);
+
+      function unprojectPlate(spec) {
+        var px = spec[0], py = spec[1], dFrac = spec[2];
+        var sx = cfg.stretch ? px * (w / cfg.iw) : (bx + px * sc);
+        var sy = cfg.stretch ? py * (h / cfg.ih) : (by + py * sc);
+        var nx = (sx / Math.max(1, w)) * 2.0 - 1.0;
+        var ny = 1.0 - (sy / Math.max(1, h)) * 2.0;
+        var rx = nx * tanH * aspect;
+        var ry = ny * tanH;
+        var rz = -1.0;
+        var dx = rx;
+        var dy = ry * cosP + rz * sinP;
+        var dz = -ry * sinP + rz * cosP;
+        var dl = Math.hypot(dx, dy, dz) || 1;
+        var d = dist * dFrac;
+        return [eye[0] + (dx / dl) * d, eye[1] + (dy / dl) * d, eye[2] + (dz / dl) * d];
+      }
+
+      var stone = unprojectPlate(cfg.perch);
+      var perch = [stone[0], stone[1] + PTERO_PERCH_FOOT_Y * PTERO_SCALE, stone[2]];
+      var look = norm3(cfg.look);
+      var worldWps = cfg.waypoints.map(unprojectPlate);
+      var pPre = [perch[0] - look[0] * 5.5, perch[1] - 0.5, perch[2] - look[2] * 5.5];
+      var pPost = [perch[0] + look[0] * 5.5, perch[1] - 1.0, perch[2] + look[2] * 5.5];
+      var pts = [pPre, perch].concat(worldWps, [perch, pPost]);
+
+      var data = { vKey: vKey, stone: stone, perch: perch, look: look, pts: pts };
+      cachedWaterfallPath.w = w;
+      cachedWaterfallPath.h = h;
+      cachedWaterfallPath.vKey = vKey;
+      cachedWaterfallPath.data = data;
+      return data;
+    }
+
+    function drawMeshList(rc, list, rootMat, vp, eye, timeSec, L, skipRootMat) {
+      var g = rc.gl, u = rc.uni, a = rc.att, wTex = rc.whiteTex;
       var sunDir = norm3(L.sunDir);
       var rimDir = norm3(L.rimDir);
-      gl.uniformMatrix4fv(uni.uVP, false, vp);
-      gl.uniform3fv(uni.uEye, eye);
-      gl.uniform1f(uni.uTime, timeSec);
-      gl.uniform2fv(uni.uSplashCenter, splashCenter);
-      gl.uniform3fv(uni.uSunDir, sunDir);
-      gl.uniform3fv(uni.uSunCol, L.sunCol);
-      gl.uniform1f(uni.uSunInt, L.sunInt);
-      gl.uniform3fv(uni.uSkyCol, L.skyCol);
-      gl.uniform3fv(uni.uGndCol, L.gndCol);
-      gl.uniform1f(uni.uAmbInt, L.ambInt);
-      gl.uniform3fv(uni.uShdCol, L.shdCol);
-      gl.uniform3fv(uni.uRimDir, rimDir);
-      gl.uniform3fv(uni.uRimCol, L.rimCol);
-      gl.uniform1f(uni.uRimInt, L.rimInt);
-      gl.uniform1f(uni.uEmScale, L.emScale);
-      gl.uniform1f(uni.uLanternInt, L.lanternInt);
-      gl.uniform3fv(uni.uLanternCol, L.lanternCol);
-      gl.uniform3fv(uni.uFogCol, L.fogCol);
-      gl.uniform1f(uni.uFogAmt, L.fogAmt);
-      gl.uniform1f(uni.uHazeAmt, L.hazeAmt);
-      gl.uniform1f(uni.uUnderAmt, L.underAmt);
-      gl.uniform3fv(uni.uLiftCol, L.liftCol);
-      gl.uniform1f(uni.uExp, L.exp);
-      gl.uniform1f(uni.uWrap, L.wrap);
-      gl.uniform1f(uni.uAoStr, L.aoStr);
-      gl.uniform1f(uni.uNormBoost, L.normBoost);
-      gl.uniform1f(uni.uAlbedoCont, L.albedoCont);
-      gl.uniform3fv(uni.uWarmth, L.warmth);
-      gl.uniform1f(uni.uSat, L.sat);
-      gl.uniform1f(uni.uCont, L.cont);
+      g.uniformMatrix4fv(u.uVP, false, vp);
+      g.uniform3fv(u.uEye, eye);
+      g.uniform1f(u.uTime, timeSec);
+      g.uniform2fv(u.uSplashCenter, splashCenter);
+      g.uniform3fv(u.uSunDir, sunDir);
+      g.uniform3fv(u.uSunCol, L.sunCol);
+      g.uniform1f(u.uSunInt, L.sunInt);
+      g.uniform3fv(u.uSkyCol, L.skyCol);
+      g.uniform3fv(u.uGndCol, L.gndCol);
+      g.uniform1f(u.uAmbInt, L.ambInt);
+      g.uniform3fv(u.uShdCol, L.shdCol);
+      g.uniform3fv(u.uRimDir, rimDir);
+      g.uniform3fv(u.uRimCol, L.rimCol);
+      g.uniform1f(u.uRimInt, L.rimInt);
+      g.uniform1f(u.uEmScale, L.emScale);
+      g.uniform1f(u.uLanternInt, L.lanternInt);
+      g.uniform3fv(u.uLanternCol, L.lanternCol);
+      g.uniform3fv(u.uFogCol, L.fogCol);
+      g.uniform1f(u.uFogAmt, L.fogAmt);
+      g.uniform1f(u.uHazeAmt, L.hazeAmt);
+      g.uniform1f(u.uUnderAmt, L.underAmt);
+      g.uniform3fv(u.uLiftCol, L.liftCol);
+      g.uniform1f(u.uExp, L.exp);
+      g.uniform1f(u.uWrap, L.wrap);
+      g.uniform1f(u.uAoStr, L.aoStr);
+      g.uniform1f(u.uNormBoost, L.normBoost);
+      g.uniform1f(u.uAlbedoCont, L.albedoCont);
+      g.uniform3fv(u.uWarmth, L.warmth);
+      g.uniform1f(u.uSat, L.sat);
+      g.uniform1f(u.uCont, L.cont);
 
       var mTmp = new Float32Array(16);
       for (var i = 0; i < list.length; i++) {
         var d = list[i], m = d.mat;
-        // Pterosaur stays in fixed world space (does not spin with floating island) so its perch
-        // remains anchored to the left foreground stacked stones in the empty-plate background.
-        if (d.creature && d.creature.kind === 'ptero') {
-          gl.uniformMatrix4fv(uni.uModel, false, d.world);
+        if (skipRootMat) {
+          g.uniformMatrix4fv(u.uModel, false, d.world);
         } else {
           mat4Mul(mTmp, rootMat, d.world);
-          gl.uniformMatrix4fv(uni.uModel, false, mTmp);
+          g.uniformMatrix4fv(u.uModel, false, mTmp);
         }
-        gl.uniform1i(uni.uFxMode, d.fxMode);
-        gl.uniform1i(uni.uMatKind, m.kind || 0);
-        gl.uniform1i(uni.uIsCreature, d.creature ? 1 : 0);
-        gl.uniform4fv(uni.uBaseColor, m.baseColor);
-        gl.uniform1f(uni.uMetallic, m.metallic);
-        gl.uniform1f(uni.uRoughness, m.roughness);
-        gl.uniform3fv(uni.uEmissive, m.emissive);
-        gl.uniform1f(uni.uEmissiveStr, m.emissiveStr);
-        gl.uniform1f(uni.uNormalScale, m.normScale);
-        gl.uniform1f(uni.uAlphaCutoff, m.alphaCutoff);
+        g.uniform1i(u.uFxMode, d.fxMode);
+        g.uniform1i(u.uMatKind, m.kind || 0);
+        g.uniform1i(u.uIsCreature, d.creature ? 1 : 0);
+        g.uniform4fv(u.uBaseColor, m.baseColor);
+        g.uniform1f(u.uMetallic, m.metallic);
+        g.uniform1f(u.uRoughness, m.roughness);
+        g.uniform3fv(u.uEmissive, m.emissive);
+        g.uniform1f(u.uEmissiveStr, m.emissiveStr);
+        g.uniform1f(u.uNormalScale, m.normScale);
+        g.uniform1f(u.uAlphaCutoff, m.alphaCutoff);
 
-        if (m.doubleSided) gl.disable(gl.CULL_FACE);
-        else { gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); }
+        if (m.doubleSided) g.disable(g.CULL_FACE);
+        else { g.enable(g.CULL_FACE); g.cullFace(g.BACK); }
 
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, m.baseTex || whiteTex);
-        gl.uniform1i(uni.uBaseTex, 0);
-        gl.uniform1i(uni.uHasBaseTex, m.baseTex ? 1 : 0);
+        g.activeTexture(g.TEXTURE0);
+        g.bindTexture(g.TEXTURE_2D, m.baseTex || wTex);
+        g.uniform1i(u.uBaseTex, 0);
+        g.uniform1i(u.uHasBaseTex, m.baseTex ? 1 : 0);
 
-        gl.activeTexture(gl.TEXTURE1);
-        gl.bindTexture(gl.TEXTURE_2D, m.normTex || whiteTex);
-        gl.uniform1i(uni.uNormTex, 1);
-        gl.uniform1i(uni.uHasNormTex, m.normTex ? 1 : 0);
+        g.activeTexture(g.TEXTURE1);
+        g.bindTexture(g.TEXTURE_2D, m.normTex || wTex);
+        g.uniform1i(u.uNormTex, 1);
+        g.uniform1i(u.uHasNormTex, m.normTex ? 1 : 0);
 
-        gl.activeTexture(gl.TEXTURE2);
-        gl.bindTexture(gl.TEXTURE_2D, m.emTex || whiteTex);
-        gl.uniform1i(uni.uEmTex, 2);
-        gl.uniform1i(uni.uHasEmTex, m.emTex ? 1 : 0);
+        g.activeTexture(g.TEXTURE2);
+        g.bindTexture(g.TEXTURE_2D, m.emTex || wTex);
+        g.uniform1i(u.uEmTex, 2);
+        g.uniform1i(u.uHasEmTex, m.emTex ? 1 : 0);
 
-        gl.bindBuffer(gl.ARRAY_BUFFER, d.posBuf);
-        gl.enableVertexAttribArray(att.pos);
-        gl.vertexAttribPointer(att.pos, 3, gl.FLOAT, false, 0, 0);
+        g.bindBuffer(g.ARRAY_BUFFER, d.posBuf);
+        g.enableVertexAttribArray(a.pos);
+        g.vertexAttribPointer(a.pos, 3, g.FLOAT, false, 0, 0);
 
-        gl.bindBuffer(gl.ARRAY_BUFFER, d.normBuf);
-        gl.enableVertexAttribArray(att.norm);
-        gl.vertexAttribPointer(att.norm, 3, gl.FLOAT, false, 0, 0);
+        g.bindBuffer(g.ARRAY_BUFFER, d.normBuf);
+        g.enableVertexAttribArray(a.norm);
+        g.vertexAttribPointer(a.norm, 3, g.FLOAT, false, 0, 0);
 
-        gl.bindBuffer(gl.ARRAY_BUFFER, d.uvBuf);
-        gl.enableVertexAttribArray(att.uv);
-        gl.vertexAttribPointer(att.uv, 2, gl.FLOAT, false, 0, 0);
+        g.bindBuffer(g.ARRAY_BUFFER, d.uvBuf);
+        g.enableVertexAttribArray(a.uv);
+        g.vertexAttribPointer(a.uv, 2, g.FLOAT, false, 0, 0);
 
         if (d.idxBuf) {
-          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.idxBuf);
-          gl.drawElements(gl.TRIANGLES, d.idxCount, d.idxType, 0);
+          g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, d.idxBuf);
+          g.drawElements(g.TRIANGLES, d.idxCount, d.idxType, 0);
         } else {
-          gl.drawArrays(gl.TRIANGLES, 0, d.idxCount);
+          g.drawArrays(g.TRIANGLES, 0, d.idxCount);
         }
       }
     }
 
+    function drawList(list, rootMat, vp, eye, timeSec, L) {
+      drawMeshList(mainRC, list, rootMat, vp, eye, timeSec, L, false);
+    }
+
     var lastPteroState = null;
-    function updateCreatures(tSec, reduced, perchPos) {
+    function updatePtero(tSec, reduced, pathData) {
       lastPteroState = null;
+      if (!pteroPipe || !pteroPipe.creatureDrawables.length) return;
+      var ps = evalPteroState(tSec, reduced, pathData);
+      lastPteroState = ps;
+      var baseMat = mat4FlightBasis(ps.pos, ps.dir, ps.bank);
+      var pteroBodyMat = mat4Mul(new Float32Array(16), baseMat, mat4Scale(PTERO_SCALE, PTERO_SCALE, PTERO_SCALE));
+      var pteroFlap = ps.flap;
+
+      for (var i = 0; i < pteroPipe.creatureDrawables.length; i++) {
+        var d = pteroPipe.creatureDrawables[i];
+        var c = d.creature;
+        if (c.part === 'wingL' || c.part === 'wingR') {
+          var angP = (c.part === 'wingR') ? pteroFlap : -pteroFlap;
+          var wMatP = mat4TranslateRotateZ(c.hinge[0], c.hinge[1], c.hinge[2], angP);
+          d.world = mat4Mul(new Float32Array(16), pteroBodyMat, wMatP);
+        } else {
+          d.world = pteroBodyMat;
+        }
+      }
+    }
+
+    function renderPteroLayer(bgCam, timeSec, L) {
+      if (!pteroPipe) return;
+      var pgl = pteroPipe.gl;
+      if (!pteroPipe.drawablesOpaque.length && !pteroPipe.drawablesBlend.length) return;
+
+      pgl.useProgram(pteroPipe.prog);
+      pgl.enable(pgl.DEPTH_TEST);
+      pgl.depthFunc(pgl.LEQUAL);
+
+      if (pteroPipe.drawablesOpaque.length) {
+        pgl.disable(pgl.BLEND);
+        pgl.depthMask(true);
+        drawMeshList(pteroPipe, pteroPipe.drawablesOpaque, null, bgCam.vp, bgCam.eye, timeSec, L, true);
+      }
+      if (pteroPipe.drawablesBlend.length) {
+        pgl.enable(pgl.BLEND);
+        pgl.blendFunc(pgl.ONE, pgl.ONE_MINUS_SRC_ALPHA);
+        pgl.depthMask(false);
+        drawMeshList(pteroPipe, pteroPipe.drawablesBlend, null, bgCam.vp, bgCam.eye, timeSec, L, true);
+        pgl.depthMask(true);
+        pgl.disable(pgl.BLEND);
+      }
+    }
+
+    function updateCreatures(tSec) {
       if (!creatureDrawables.length) return;
       var dtE = 0.02;
-      var pteroBodyMat = null;
-      var pteroFlap = 0;
       var birdBodyMats = {};
       var birdFlaps = {};
 
       for (var i = 0; i < creatureDrawables.length; i++) {
         var d = creatureDrawables[i];
         var c = d.creature;
-        if (c.kind === 'ptero') {
-          if (!pteroBodyMat) {
-            var ps = evalPteroState(tSec, reduced, perchPos);
-            lastPteroState = ps;
-            var baseMat = mat4FlightBasis(ps.pos, ps.dir, ps.bank);
-            pteroBodyMat = mat4Mul(new Float32Array(16), baseMat, mat4Scale(PTERO_SCALE, PTERO_SCALE, PTERO_SCALE));
-            pteroFlap = ps.flap;
-          }
-          if (c.part === 'wingL' || c.part === 'wingR') {
-            var angP = (c.part === 'wingR') ? pteroFlap : -pteroFlap;
-            var wMatP = mat4TranslateRotateZ(c.hinge[0], c.hinge[1], c.hinge[2], angP);
-            d.world = mat4Mul(new Float32Array(16), pteroBodyMat, wMatP);
-          } else {
-            d.world = pteroBodyMat;
-          }
-        } else if (c.kind === 'bird') {
+        if (c.kind === 'bird') {
           var bi = c.idx;
           if (!birdBodyMats[bi]) {
             var b0 = evalBirdPosGltf(bi, tSec);
@@ -2173,37 +2584,171 @@
       }
     }
 
-    // Scenic rounded-square meadow loop around the castle walls (stays outside |x|,|z|<=2.25 keep
-    // footprint and inside island edge & trees; smoothly dips around front stairs).
-    function evalLawnLoop(phase, rx, rz, dirSign) {
-      var a = phase * dirSign;
-      var c = Math.cos(a), s = Math.sin(a);
-      // Superellipse (p=3.2) hugs the square castle courtyard cleanly without clipping corners or trees
-      var sc = Math.sign(c) * Math.pow(Math.abs(c), 0.72);
-      var ss = Math.sign(s) * Math.pow(Math.abs(s), 0.72);
-      var x = sc * rx;
-      var z = ss * rz;
-      // Gently route around the front stone stair slab (x in [-0.9, 0.9], z > 1.8)
-      if (z > 1.6 && Math.abs(x) < 1.35) {
-        var stairLift = 1.0 - Math.abs(x) / 1.35;
+    // Independent ground routes for Explorer (探险) and Mecha (机甲) on the island meadow.
+    // Explorer: CCW meandering loop favoring the LEFT half (left-front fence lawn, inner left
+    // castle path, rear garden overlook, left-rear garden, wide outer left meadow).
+    // Mecha: right-half mild figure-8 / double-lobe lookout patrol (front-right lawn CCW <->
+    // right-side waist <-> rear-right garden CW). Never shares the front-left lantern with Explorer.
+    var EXPLORER_ROUTE_PTS = [
+      [-3.25,  3.15], // 0: left-front fence lawn (pause spot)
+      [-2.45,  3.75], // 1: south-west garden (west of front-left lantern at -1.40, 3.25)
+      [-2.65,  2.55], // 2: inner left-front corner (clear of keep & lantern)
+      [-2.78,  0.75], // 3: inner left castle path
+      [-2.76, -1.10], // 4: inner left-side meadow (pause spot)
+      [-2.45, -2.72], // 5: inner rear-left corner
+      [-0.75, -2.95], // 6: inner center-rear garden
+      [-0.10, -3.65], // 7: center-rear overlook (outer return)
+      [-1.95, -3.68], // 8: left-rear garden (pause spot)
+      [-3.18, -2.75], // 9: outer left-rear meadow (inside rear-left tree at -3.75, -3.50)
+      [-3.95, -0.95], // 10: wide outer left meadow
+      [-3.95,  1.15]  // 11: outer left-front meadow
+    ];
+    var EXPLORER_PAUSES = [
+      { u: 0.0 / 12.0, dur: 1.9 }, // left-front fence lawn
+      { u: 4.0 / 12.0, dur: 1.8 }, // left-side meadow
+      { u: 8.0 / 12.0, dur: 2.2 }  // left-rear garden
+    ];
+
+    var MECHA_ROUTE_PTS = [
+      [ 2.35,  3.48], // 0: right-front lawn (pause spot)
+      [ 1.55,  3.02], // 1: inner right-front clearing (well right of front stairs)
+      [ 2.68,  2.60], // 2: outside front-right turret corner
+      [ 2.84,  1.25], // 3: inner right approach to waist
+      [ 3.35,  0.00], // 4: right-side waist crossing (front-inner -> rear-outer)
+      [ 3.85, -1.45], // 5: outer right-rear meadow
+      [ 2.72, -3.35], // 6: right-rear garden (pause spot, inside rear-right tree at +3.75, -3.50)
+      [ 1.25, -3.40], // 7: rear-right turnaround
+      [ 1.85, -2.85], // 8: inner rear-right return
+      [ 2.82, -2.25], // 9: cleanly outside rear-right turret corner
+      [ 3.15, -0.65], // 10: approach to right-side lookout
+      [ 3.55,  0.65], // 11: right-side meadow lookout (pause spot)
+      [ 3.72,  2.05], // 12: outer right-front meadow
+      [ 3.18,  2.85]  // 13: inside front-right tree (+3.75, +3.50)
+    ];
+    var MECHA_PAUSES = [
+      { u:  0.0 / 14.0, dur: 2.5 }, // right-front lawn
+      { u:  6.0 / 14.0, dur: 2.1 }, // right-rear garden
+      { u: 11.0 / 14.0, dur: 2.4 }  // right-side meadow lookout
+    ];
+
+    // Separated personal rest poses for ?still / prefers-reduced-motion / paused (day, sunset, night).
+    // Never gathered at the front lantern and never both waving together.
+    var STILL_POSES = {
+      day: {
+        explorer: { pos: [-3.25, 0.0,  3.15], key: 'exp_wave', flip: false },
+        mecha:    { pos: [ 2.35, 0.0,  3.48], key: 'mec_front', flip: false }
+      },
+      sunset: {
+        explorer: { pos: [-3.95, 0.0,  0.10], key: 'exp_run',  flip: false },
+        mecha:    { pos: [ 3.72, 0.0, -1.65], key: 'mec_wave', flip: false }
+      },
+      night: {
+        explorer: { pos: [-3.82, 0.0, -1.80], key: 'exp_run',  flip: false },
+        mecha:    { pos: [ 2.55, 0.0,  3.35], key: 'mec_front', flip: false }
+      }
+    };
+
+    var WAVE_MIN_GAP = 0.90; // Minimum gap (s) between Explorer and Mecha autonomous waves
+    var SOFT_SEP_DIST = 1.70; // Soft separation threshold (m) when passing
+
+    function applyFrontStairAvoidance(x, z) {
+      // Reuse front stone stair avoidance (stairs at x in [-0.9, 0.9], z > 1.8)
+      if (z > 1.8 && Math.abs(x) < 1.25) {
+        var stairLift = 1.0 - Math.abs(x) / 1.25;
         z = Math.max(z, 2.75 + stairLift * 0.45);
       }
       return [x, 0.0, z];
     }
 
-    function isViewerLookingAtHero(H, rootMat, cam, sz, now) {
-      if (!rootMat || !cam || !cam.vp || !sz || !sz.w || !sz.h) return false;
-      var wp = transformPointMat4(rootMat, [H.curPos[0], H.curPos[1] + 0.62, H.curPos[2]]);
-      // Hero must be on the viewer-facing side of the castle (not occluded behind the keep)
-      if (wp[2] < -0.6) return false;
-      var ndc = projectToNdc(cam.vp, wp);
-      if (!ndc || ndc[2] < -1 || ndc[2] > 1) return false;
-      var sx = (ndc[0] * 0.5 + 0.5) * sz.w;
-      var sy = (0.5 - ndc[1] * 0.5) * sz.h;
-      var hoverHit = viewerPointer.inside && Math.hypot(viewerPointer.x - sx, viewerPointer.y - sy) < 125;
-      var tapHit = (now - viewerPointer.tapT) < 4200 && Math.hypot(viewerPointer.tapX - sx, viewerPointer.tapY - sy) < 140;
-      var zoomLook = state.zoom >= 1.13 && Math.abs(ndc[0]) < 0.72 && Math.abs(ndc[1]) < 0.72 && wp[2] > 0.6;
-      return hoverHit || tapHit || zoomLook;
+    function evalClosedSplineRoute(pts, u) {
+      var n = pts.length;
+      var uu = ((u % 1.0) + 1.0) % 1.0;
+      var s = uu * n;
+      var i = Math.floor(s) % n;
+      var t = s - Math.floor(s);
+      var p0 = pts[(i - 1 + n) % n];
+      var p1 = pts[i];
+      var p2 = pts[(i + 1) % n];
+      var p3 = pts[(i + 2) % n];
+      var t2 = t * t, t3 = t2 * t;
+      var x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
+      var z = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+      return applyFrontStairAvoidance(x, z);
+    }
+
+    function evalExplorerRoute(u) {
+      return evalClosedSplineRoute(EXPLORER_ROUTE_PTS, u);
+    }
+
+    function evalMechaRoute(u) {
+      return evalClosedSplineRoute(MECHA_ROUTE_PTS, u);
+    }
+
+    function clampSafeLawn(x, z) {
+      // Keep outside castle walls/turrets (|x|,|z| <= 2.58) and inside island meadow perimeter
+      if (Math.abs(x) < 2.58 && Math.abs(z) < 2.58) {
+        if (Math.abs(x) >= Math.abs(z)) x = x >= 0 ? 2.58 : -2.58;
+        else z = z >= 0 ? 2.58 : -2.58;
+      }
+      // Keep clear of the front-left garden lantern plinth at (-1.40, 3.25)
+      var ldx = x + 1.40, ldz = z - 3.25;
+      var ld = Math.hypot(ldx, ldz);
+      if (ld < 0.72) {
+        var lx = ld > 0.01 ? ldx / ld : -1;
+        var lz = ld > 0.01 ? ldz / ld : 0;
+        x = -1.40 + lx * 0.72;
+        z = 3.25 + lz * 0.72;
+      }
+      var r = Math.hypot(x, z);
+      if (r > 4.20) {
+        x *= 4.20 / r;
+        z *= 4.20 / r;
+      }
+      var p = applyFrontStairAvoidance(x, z);
+      return [p[0], p[2]];
+    }
+
+    function crossedRouteU(prevU, nextU, spotU) {
+      if (nextU >= prevU) return prevU < spotU && spotU <= nextU;
+      return spotU > prevU || spotU <= nextU;
+    }
+
+    // Per-character exclusive look-at check: returns 'explorer', 'mecha', or null (never both).
+    function pickViewerLookHero(E, M, rootMat, cam, sz, now) {
+      if (!rootMat || !cam || !cam.vp || !sz || !sz.w || !sz.h) return null;
+      var list = [
+        { id: 'explorer', H: E },
+        { id: 'mecha', H: M }
+      ];
+      var bestHoverId = null, bestHoverD = 78;
+      var bestTapId = null, bestTapD = 88;
+      var tapActive = (now - viewerPointer.tapT) < 3600;
+      var bestZoomId = null, bestZoomD = 0.28;
+      var zoomActive = state.zoom >= 1.18;
+
+      for (var i = 0; i < list.length; i++) {
+        var H = list[i].H;
+        var wp = transformPointMat4(rootMat, [H.curPos[0], H.curPos[1] + 0.62, H.curPos[2]]);
+        if (wp[2] < -0.5) continue;
+        var ndc = projectToNdc(cam.vp, wp);
+        if (!ndc || ndc[2] < -1 || ndc[2] > 1) continue;
+        var sx = (ndc[0] * 0.5 + 0.5) * sz.w;
+        var sy = (0.5 - ndc[1] * 0.5) * sz.h;
+
+        if (viewerPointer.inside) {
+          var hd = Math.hypot(viewerPointer.x - sx, viewerPointer.y - sy);
+          if (hd < bestHoverD) { bestHoverD = hd; bestHoverId = list[i].id; }
+        }
+        if (tapActive) {
+          var td = Math.hypot(viewerPointer.tapX - sx, viewerPointer.tapY - sy);
+          if (td < bestTapD) { bestTapD = td; bestTapId = list[i].id; }
+        }
+        if (zoomActive && wp[2] > 0.9) {
+          var zd = Math.hypot(ndc[0], ndc[1]);
+          if (zd < bestZoomD) { bestZoomD = zd; bestZoomId = list[i].id; }
+        }
+      }
+      return bestHoverId || bestTapId || bestZoomId || null;
     }
 
     function updateHeroes(tSec, reduced, dt, rootMat, cam, sz, now) {
@@ -2211,79 +2756,161 @@
       var E = heroes.explorer;
       var isNight = currentTimeOfDay === 'night';
       var isSunset = currentTimeOfDay === 'sunset';
-      var moveRate = clamp((dt || 0.016) * 4.2, 0.02, 0.35);
+      var stepDt = clamp(dt || 0.016, 0, 0.1);
+      var moveRate = clamp(stepDt * 4.5, 0.02, 0.35);
 
       if (reduced) {
-        // Reduced-motion / ?still: park calmly without running (separated by day, gathered at night)
-        var mRest = isNight ? M.gatherPos : M.basePos;
-        var eRest = isNight ? E.gatherPos : E.basePos;
-        M.key = 'mec_front';
-        M.curPos[0] = M.pos[0] = mRest[0];
-        M.curPos[1] = M.pos[1] = mRest[1];
-        M.curPos[2] = M.pos[2] = mRest[2];
-        M.sx = 1; M.sy = 1; M.roll = 0; M.flip = false; M.shim = 0;
+        // Reduced-motion / ?still / paused: clearly separated personal rest poses by time of day (no night reunion).
+        var restSet = STILL_POSES[currentTimeOfDay] || STILL_POSES.day;
+        var mRest = restSet.mecha;
+        var eRest = restSet.explorer;
 
-        E.key = 'exp_wave';
-        E.curPos[0] = E.pos[0] = eRest[0];
-        E.curPos[1] = E.pos[1] = eRest[1];
-        E.curPos[2] = E.pos[2] = eRest[2];
-        E.sx = 1; E.sy = 1; E.roll = 0; E.flip = false; E.shim = 0;
+        M.key = mRest.key;
+        M.curPos[0] = M.pos[0] = mRest.pos[0];
+        M.curPos[1] = M.pos[1] = mRest.pos[1];
+        M.curPos[2] = M.pos[2] = mRest.pos[2];
+        M.sx = 1; M.sy = 1; M.roll = 0; M.flip = !!mRest.flip; M.shim = 0;
+        M.waving = (M.key === 'mec_wave');
+        M.paused = true;
+
+        E.key = eRest.key;
+        E.curPos[0] = E.pos[0] = eRest.pos[0];
+        E.curPos[1] = E.pos[1] = eRest.pos[1];
+        E.curPos[2] = E.pos[2] = eRest.pos[2];
+        E.sx = 1; E.sy = 1; E.roll = 0; E.flip = !!eRest.flip; E.shim = 0;
+        E.waving = (E.key === 'exp_wave');
+        E.paused = true;
       } else {
-        // Determine if the viewer is looking at explorer or mecha
-        var lookE = isViewerLookingAtHero(E, rootMat, cam, sz, now);
-        var lookM = isViewerLookingAtHero(M, rootMat, cam, sz, now);
-        if (lookE) E.lookHold = Math.min(1, E.lookHold + dt * 4.0);
-        else E.lookHold = Math.max(0, E.lookHold - dt * 1.4);
-        if (lookM) M.lookHold = Math.min(1, M.lookHold + dt * 4.0);
-        else M.lookHold = Math.max(0, M.lookHold - dt * 1.4);
+        // 1. Per-character exclusive look-at (at most one character responds to hover/tap/zoom)
+        var looked = pickViewerLookHero(E, M, rootMat, cam, sz, now);
+        if (looked === 'explorer') E.lookHold = Math.min(1, E.lookHold + stepDt * 4.0);
+        else E.lookHold = Math.max(0, E.lookHold - stepDt * 2.2);
+        if (looked === 'mecha') M.lookHold = Math.min(1, M.lookHold + stepDt * 4.0);
+        else M.lookHold = Math.max(0, M.lookHold - stepDt * 2.2);
 
-        var wavingE = E.lookHold > 0.35;
-        var wavingM = M.lookHold > 0.35;
-        var pace = isSunset ? 0.84 : 1.0;
+        var lookWavingE = E.lookHold > 0.35;
+        var lookWavingM = M.lookHold > 0.35;
 
-        // Target positions:
-        // - Night: gather together (团聚) near the garden lantern; step apart if viewer looks at them
-        // - Day / Sunset: run separately on distinct loops around the castle (counter-rotating, different radii & periods)
-        var targetE, targetM;
-        var velE = [0, 0], velM = [0, 0];
-
-        if (isNight) {
-          targetE = (wavingE || wavingM) ? E.wavePos.slice() : E.gatherPos.slice();
-          targetM = (wavingE || wavingM) ? M.wavePos.slice() : M.gatherPos.slice();
-        } else {
-          // Explorer: CCW outer meadow loop (period ~17.5s)
-          var phE = (tSec * pace / 17.5) * Math.PI * 2 + 1.15;
-          var runE = evalLawnLoop(phE, 3.45, 3.25, 1);
-          var runE2 = evalLawnLoop(phE + 0.05, 3.45, 3.25, 1);
-          velE = [runE2[0] - runE[0], runE2[2] - runE[2]];
-
-          // Mecha: CW inner-garden loop (period ~22.5s, opposite direction so they roam separately)
-          var phM = (tSec * pace / 22.5) * Math.PI * 2 - 0.55;
-          var runM = evalLawnLoop(phM, 2.95, 2.85, -1);
-          var runM2 = evalLawnLoop(phM + 0.05, 2.95, 2.85, -1);
-          velM = [runM2[0] - runM[0], runM2[2] - runM[2]];
-
-          targetE = wavingE ? E.curPos.slice() : runE;
-          targetM = wavingM ? M.curPos.slice() : runM;
+        // 2. Independent autonomous wave timers with anti-overlap guard (never synced)
+        var pair = [[E, M], [M, E]];
+        for (var wi = 0; wi < 2; wi++) {
+          var HW = pair[wi][0];
+          if (HW.waveRem > 0) {
+            HW.waveRem -= stepDt;
+            if (HW.waveRem <= 0) {
+              HW.waveRem = 0;
+              HW.lastWaveEndT = tSec;
+            }
+          }
         }
-
-        // If viewer is looking at them (waving), guarantee they stand clearly apart (never clustered)
-        if (wavingE || wavingM) {
-          var sepX = targetE[0] - targetM[0];
-          var sepZ = targetE[2] - targetM[2];
-          var sepD = Math.hypot(sepX, sepZ);
-          if (sepD < 1.65) {
-            var nxS = sepD > 0.01 ? sepX / sepD : -1;
-            var nzS = sepD > 0.01 ? sepZ / sepD : 0;
-            var push = (1.65 - sepD) * 0.52;
-            targetE[0] = clamp(targetE[0] + nxS * push, -4.2, 4.2);
-            targetE[2] = clamp(targetE[2] + nzS * push, -3.9, 3.8);
-            targetM[0] = clamp(targetM[0] - nxS * push, -4.2, 4.2);
-            targetM[2] = clamp(targetM[2] - nzS * push, -3.9, 3.8);
+        for (var ws = 0; ws < 2; ws++) {
+          var HA = pair[ws][0];
+          var HO = pair[ws][1];
+          var haLook = (HA === E) ? lookWavingE : lookWavingM;
+          var hoLook = (HO === E) ? lookWavingE : lookWavingM;
+          if (HA.waveRem <= 0 && !haLook && tSec >= HA.nextWaveT) {
+            var oWaving = HO.waveRem > 0 || hoLook;
+            var oRecent = (tSec - HO.lastWaveEndT) < WAVE_MIN_GAP;
+            var oSoon = (HO.nextWaveT - tSec) < WAVE_MIN_GAP;
+            var behindKeep = (HA.curPos[2] < -2.45 && Math.abs(HA.curPos[0]) < 2.2);
+            if (oWaving || oRecent || oSoon) {
+              var oEnd = oWaving ? (tSec + Math.max(HO.waveRem, 0.8)) : (oSoon ? (HO.nextWaveT + HO.waveDur) : HO.lastWaveEndT);
+              HA.nextWaveT = Math.max(tSec + 1.25, oEnd + WAVE_MIN_GAP + 0.35);
+            } else if (behindKeep) {
+              HA.nextWaveT = tSec + 1.2;
+            } else {
+              HA.waveRem = HA.waveDur;
+              HA.nextWaveT = tSec + HA.wavePeriod;
+            }
           }
         }
 
-        // Smoothly steer current ground positions toward targets
+        var wavingE = lookWavingE || E.waveRem > 0;
+        var wavingM = lookWavingM || M.waveRem > 0;
+
+        // 3. Independent route progression + personal pause spots (same routes day, sunset & night)
+        var pace = isNight ? 0.70 : (isSunset ? 0.84 : 1.0);
+        var pauseScale = isNight ? 1.32 : (isSunset ? 1.12 : 1.0);
+
+        // Soft-separation passing boost if they approach each other near the rear garden
+        var curDist = Math.hypot(E.curPos[0] - M.curPos[0], E.curPos[2] - M.curPos[2]);
+        var boostE = 1.0, boostM = 1.0;
+        if (curDist < 1.85) {
+          var eCanMove = !wavingE && E.pauseRem <= 0;
+          var mCanMove = !wavingM && M.pauseRem <= 0;
+          if (eCanMove && (E.curPos[0] > -0.5 || !mCanMove)) boostE = 1.60;
+          else if (mCanMove) boostM = 1.60;
+        }
+
+        if (!wavingE) {
+          if (E.pauseRem > 0) {
+            E.pauseRem = Math.max(0, E.pauseRem - stepDt);
+          } else {
+            var prevUE = E.routeU;
+            var nextUE = (prevUE + (stepDt * pace * boostE) / E.walkPeriod) % 1.0;
+            var hitE = null;
+            for (var pe = 0; pe < EXPLORER_PAUSES.length; pe++) {
+              if (crossedRouteU(prevUE, nextUE, EXPLORER_PAUSES[pe].u)) { hitE = EXPLORER_PAUSES[pe]; break; }
+            }
+            if (hitE) {
+              E.routeU = hitE.u;
+              E.pauseRem = hitE.dur * pauseScale;
+            } else {
+              E.routeU = nextUE;
+            }
+          }
+        }
+
+        if (!wavingM) {
+          if (M.pauseRem > 0) {
+            M.pauseRem = Math.max(0, M.pauseRem - stepDt);
+          } else {
+            var prevUM = M.routeU;
+            var nextUM = (prevUM + (stepDt * pace * boostM) / M.walkPeriod) % 1.0;
+            var hitM = null;
+            for (var pm = 0; pm < MECHA_PAUSES.length; pm++) {
+              if (crossedRouteU(prevUM, nextUM, MECHA_PAUSES[pm].u)) { hitM = MECHA_PAUSES[pm]; break; }
+            }
+            if (hitM) {
+              M.routeU = hitM.u;
+              M.pauseRem = hitM.dur * pauseScale;
+            } else {
+              M.routeU = nextUM;
+            }
+          }
+        }
+
+        var movingE = !wavingE && E.pauseRem <= 0;
+        var movingM = !wavingM && M.pauseRem <= 0;
+
+        var runE = evalExplorerRoute(E.routeU);
+        var runE2 = evalExplorerRoute(E.routeU + 0.012);
+        var velE = [runE2[0] - runE[0], runE2[2] - runE[2]];
+
+        var runM = evalMechaRoute(M.routeU);
+        var runM2 = evalMechaRoute(M.routeU + 0.012);
+        var velM = [runM2[0] - runM[0], runM2[2] - runM[2]];
+
+        var targetE = wavingE ? E.curPos.slice() : runE;
+        var targetM = wavingM ? M.curPos.slice() : runM;
+
+        // Soft lateral separation if targets come within SOFT_SEP_DIST (never pushes into keep/lantern/cliff)
+        var sepX = targetE[0] - targetM[0];
+        var sepZ = targetE[2] - targetM[2];
+        var sepD = Math.hypot(sepX, sepZ);
+        if (sepD < SOFT_SEP_DIST) {
+          var nxS = sepD > 0.01 ? sepX / sepD : -1;
+          var nzS = sepD > 0.01 ? sepZ / sepD : 0;
+          var push = Math.min(0.65, (SOFT_SEP_DIST - sepD) * 0.72);
+          var wE = (movingE && !movingM) ? 0.75 : ((movingM && !movingE) ? 0.25 : 0.5);
+          var wM = 1.0 - wE;
+          var safeE = clampSafeLawn(targetE[0] + nxS * push * wE, targetE[2] + nzS * push * wE);
+          var safeM = clampSafeLawn(targetM[0] - nxS * push * wM, targetM[2] - nzS * push * wM);
+          targetE[0] = safeE[0]; targetE[2] = safeE[1];
+          targetM[0] = safeM[0]; targetM[2] = safeM[1];
+        }
+
+        // Smoothly steer current ground positions toward independent targets
         var stepE = [targetE[0] - E.curPos[0], targetE[2] - E.curPos[2]];
         var stepM = [targetM[0] - M.curPos[0], targetM[2] - M.curPos[2]];
         E.curPos[0] += stepE[0] * moveRate;
@@ -2296,7 +2923,12 @@
         var spdE = Math.hypot(stepE[0], stepE[1]);
         var spdM = Math.hypot(stepM[0], stepM[1]);
 
-        // Explorer pose & animation
+        E.waving = wavingE;
+        E.paused = !movingE;
+        M.waving = wavingM;
+        M.paused = !movingM;
+
+        // Explorer pose & animation (uses exp_wave ONLY when Explorer is actively waving)
         E.pos[0] = E.curPos[0];
         E.pos[2] = E.curPos[2];
         E.shim = 0;
@@ -2307,28 +2939,26 @@
           E.sy = 1 + 0.016 * Math.sin(tSec * 3.0);
           E.sx = 1 - 0.008 * Math.sin(tSec * 3.0);
           E.pos[1] = Math.max(0.0, Math.sin(tSec * 3.6)) * 0.03;
-        } else if (isNight && spdE < 0.18) {
-          E.key = 'exp_wave';
-          E.flip = false;
-          E.roll = Math.sin(tSec * 1.9) * 0.022;
-          E.sy = 1 + 0.012 * Math.sin(tSec * 2.0);
-          E.sx = 1 - 0.006 * Math.sin(tSec * 2.0);
+        } else if (!movingE && spdE < 0.14) {
+          // Personal pause on Explorer's route (gentle standing bob in exp_run, never stuck in exp_wave)
+          var brE = Math.sin(tSec * 2.1);
+          E.key = 'exp_run';
+          E.roll = Math.sin(tSec * 1.5) * 0.018;
+          E.sy = 1 + 0.013 * brE;
+          E.sx = 1 - 0.006 * brE;
           E.pos[1] = 0.0;
         } else {
-          // Running around the castle (day/sunset, or jogging to night gathering spot)
-          var vxE = isNight ? stepE[0] : velE[0];
-          var vzE = isNight ? stepE[1] : velE[1];
-          var screenDxE = vxE * cosY + vzE * sinY;
-          var strideE = tSec * 9.5 * pace;
+          var screenDxE = velE[0] * cosY + velE[1] * sinY;
+          var strideE = tSec * 9.0 * pace;
           E.key = 'exp_run';
           E.flip = screenDxE < -0.002;
-          E.pos[1] = Math.abs(Math.sin(strideE)) * 0.13;
+          E.pos[1] = Math.abs(Math.sin(strideE)) * 0.125;
           E.roll = (E.flip ? 0.045 : -0.045) + Math.sin(strideE * 2.0) * 0.03;
-          E.sy = 1.0 + 0.035 * Math.cos(strideE * 2.0);
-          E.sx = 1.0 - 0.022 * Math.cos(strideE * 2.0);
+          E.sy = 1.0 + 0.034 * Math.cos(strideE * 2.0);
+          E.sx = 1.0 - 0.020 * Math.cos(strideE * 2.0);
         }
 
-        // Mecha pose & animation
+        // Mecha pose & animation (uses mec_wave ONLY when Mecha is actively waving)
         M.pos[0] = M.curPos[0];
         M.pos[2] = M.curPos[2];
         M.shim = 0;
@@ -2339,19 +2969,17 @@
           M.sy = 1 + 0.015 * Math.sin(tSec * 2.8);
           M.sx = 1 - 0.007 * Math.sin(tSec * 2.8);
           M.pos[1] = Math.max(0.0, Math.sin(tSec * 3.2)) * 0.025;
-        } else if (isNight && spdM < 0.18) {
-          var brN = Math.sin(tSec * 1.8);
+        } else if (!movingM && spdM < 0.14) {
+          // Personal lookout pause on Mecha's route
+          var brM = Math.sin(tSec * 1.8);
           M.key = 'mec_front';
           M.flip = false;
-          M.sy = 1 + 0.014 * brN;
-          M.sx = 1 - 0.006 * brN;
+          M.sy = 1 + 0.014 * brM;
+          M.sx = 1 - 0.006 * brM;
           M.roll = Math.sin(tSec * 1.2) * 0.018;
           M.pos[1] = 0.0;
         } else {
-          // Running / brisk stride around the castle
-          var vxM = isNight ? stepM[0] : velM[0];
-          var vzM = isNight ? stepM[1] : velM[1];
-          var screenDxM = vxM * cosY + vzM * sinY;
+          var screenDxM = velM[0] * cosY + velM[1] * sinY;
           var strideM = tSec * 8.4 * pace + 1.3;
           M.key = 'mec_front';
           M.flip = screenDxM < -0.002;
@@ -2437,48 +3065,6 @@
       gl.uniform3fv(sUni.uPos, pEcho);
       gl.uniform2f(sUni.uSz, 14.6, 12.9);
       gl.uniform1f(sUni.uAlpha, L.liftAlpha * 0.54);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-      gl.disableVertexAttribArray(sAtt.q);
-      gl.depthMask(true);
-      gl.disable(gl.BLEND);
-    }
-
-    function drawPteroPerchShadow(vp, eye, timeSec, L) {
-      if (!spriteProg || !spriteBuf || sAtt.q < 0 || !lastPteroState || lastPteroState.shadowAlpha <= 0.005) return;
-      var sp = lastPteroState.stone;
-      var sunDir = norm3(L.sunDir);
-      var shPos = [sp[0] - sunDir[0] * 0.08, sp[1], sp[2] - sunDir[2] * 0.06];
-      var dayStrength = currentTimeOfDay === 'night' ? 0.95 : 1.55;
-
-      gl.useProgram(spriteProg);
-      gl.bindBuffer(gl.ARRAY_BUFFER, spriteBuf);
-      gl.enableVertexAttribArray(sAtt.q);
-      gl.vertexAttribPointer(sAtt.q, 2, gl.FLOAT, false, 0, 0);
-
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, spriteTex || whiteTex);
-      gl.uniform1i(sUni.uTex, 0);
-      gl.uniformMatrix4fv(sUni.uVP, false, vp);
-      gl.uniform3fv(sUni.uEye, eye);
-      gl.uniform1f(sUni.uTime, timeSec);
-      gl.uniform3fv(sUni.uTint, [1, 1, 1]);
-      gl.uniform1f(sUni.uMode, 2.0);
-      gl.uniform4f(sUni.uUV, 0.0, 0.0, 1.0, 1.0);
-      gl.uniform1f(sUni.uRoll, 0.0);
-      gl.uniform1f(sUni.uFlip, 0.0);
-      gl.uniform1f(sUni.uShim, 0.0);
-      gl.uniform3fv(sUni.uPos, shPos);
-      gl.uniform3fv(sUni.uRight, [1, 0, 0]);
-      gl.uniform3fv(sUni.uFwd, [0, 0, 1]);
-      gl.uniform2f(sUni.uSz, 1.50 * PTERO_SCALE, 1.25 * PTERO_SCALE);
-      gl.uniform1f(sUni.uAlpha, lastPteroState.shadowAlpha * dayStrength);
-
-      gl.disable(gl.CULL_FACE);
-      gl.disable(gl.DEPTH_TEST);
-      gl.depthMask(false);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
       gl.disableVertexAttribArray(sAtt.q);
@@ -2572,15 +3158,59 @@
       gl.disable(gl.BLEND);
     }
 
+    function drawFlagHitDebug(rootMat, vp) {
+      if (!debugBox || debugBox.aCorner < 0 || !flagTargets.length) return;
+      if (att.pos >= 0 && att.pos !== debugBox.aCorner) gl.disableVertexAttribArray(att.pos);
+      if (att.norm >= 0 && att.norm !== debugBox.aCorner) gl.disableVertexAttribArray(att.norm);
+      if (att.uv >= 0 && att.uv !== debugBox.aCorner) gl.disableVertexAttribArray(att.uv);
+      if (sAtt.q >= 0 && sAtt.q !== debugBox.aCorner) gl.disableVertexAttribArray(sAtt.q);
+
+      var mvp = mat4Mul(new Float32Array(16), vp, rootMat);
+      gl.useProgram(debugBox.prog);
+      gl.uniformMatrix4fv(debugBox.uMVP, false, mvp);
+      gl.enableVertexAttribArray(debugBox.aCorner);
+      gl.disable(gl.CULL_FACE);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
+      gl.depthMask(false);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+      for (var i = 0; i < flagTargets.length; i++) {
+        var ft = flagTargets[i];
+        var rgb = debugBox.colors[ft.id] || [1.0, 0.9, 0.2];
+        gl.uniform3fv(debugBox.uBoxMin, ft.min);
+        gl.uniform3fv(debugBox.uBoxMax, ft.max);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, debugBox.fillBuf);
+        gl.vertexAttribPointer(debugBox.aCorner, 3, gl.FLOAT, false, 0, 0);
+        gl.uniform4f(debugBox.uColor, rgb[0], rgb[1], rgb[2], 0.22);
+        gl.drawArrays(gl.TRIANGLES, 0, 36);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, debugBox.lineBuf);
+        gl.vertexAttribPointer(debugBox.aCorner, 3, gl.FLOAT, false, 0, 0);
+        gl.uniform4f(debugBox.uColor, rgb[0], rgb[1], rgb[2], 0.92);
+        gl.drawArrays(gl.LINES, 0, 24);
+      }
+
+      gl.disableVertexAttribArray(debugBox.aCorner);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+
     /* ---------- Frame Update & Render ---------- */
     var simTime = 0;
     function render(now, dt, paused) {
       var sz = resizeCanvas();
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      // Do not gate on modelLoaded: empty-plate stays visible behind canvas and hero sprites
-      // begin drawing as soon as spriteTex is decoded, then the GLB composites over the plate.
-      if (!modelLoaded && !spriteTex) return;
+      if (pteroPipe) {
+        pteroPipe.gl.clearColor(0, 0, 0, 0);
+        pteroPipe.gl.clear(pteroPipe.gl.COLOR_BUFFER_BIT | pteroPipe.gl.DEPTH_BUFFER_BIT);
+      }
+      // Gate 3D + hero sprite rendering on modelLoaded so floating Duangs never draw over the
+      // empty plate while castle-island.glb is still downloading (or on missing-glb fallback).
+      if (!modelLoaded) return;
 
       var reduced = stillMode || reduceMq.matches || paused;
       if (!reduced) simTime += dt;
@@ -2669,18 +3299,25 @@
       updateHeroes(simTime, reduced, dt, rootMat, cam, sz, now);
 
       if (modelLoaded) {
-        updateCreatures(simTime, reduced, computeStonePerch(sz.w, sz.h));
+        // Background layer (#castle-ptero, z-index 1): fixed default camera locked to the empty plate
+        // so zooming/yawing/pitching the castle never scales or shifts the far-mountain pterosaur.
+        if (pteroPipe) {
+          var bgCam = computeBgCamera(sz.aspect);
+          updatePtero(simTime, reduced, computeWaterfallPath(sz.w, sz.h, bgCam));
+          renderPteroLayer(bgCam, simTime, curLight);
+        }
+
+        // Foreground 3D island layer (#castle-3d, z-index 2): birds near the castle
+        updateCreatures(simTime);
 
         // Pass 0: Soft premultiplied-alpha under-island lift-shadow in the valley mist
         drawUnderShadow(rootMat, cam.vp, cam.eye, simTime, curLight);
-        // Pass 0b: Grounded contact shadow on the left foreground stone block under the perched pterosaur
-        drawPteroPerchShadow(cam.vp, cam.eye, simTime, curLight);
 
         gl.useProgram(prog);
         gl.enable(gl.DEPTH_TEST);
         gl.depthFunc(gl.LEQUAL);
 
-        // Pass 1: Opaque geometry (overwrites Pass 0 wherever castle/island/creatures sit)
+        // Pass 1: Opaque geometry (overwrites Pass 0 wherever castle/island/birds sit)
         gl.disable(gl.BLEND);
         gl.depthMask(true);
         drawList(drawablesOpaque, rootMat, cam.vp, cam.eye, simTime, curLight);
@@ -2696,9 +3333,14 @@
         }
       }
 
-      // Pass 3: Official Duang character billboard sprites (draws immediately when spriteTex is ready)
-      if (spriteTex) {
+      // Pass 3: Official Duang character billboard sprites (only drawn once the island GLB is ready)
+      if (spriteTex && modelLoaded) {
         drawSprites(rootMat, cam.vp, cam.eye, simTime, curLight);
+      }
+
+      // Pass 4 (query-param-only): translucent + wireframe turret hit volumes for ?flaghit=1 review
+      if (flagHitDebug && modelLoaded) {
+        drawFlagHitDebug(rootMat, cam.vp);
       }
     }
 
@@ -2712,12 +3354,24 @@
       resetView: resetView,
       turnBack: turnBack,
       getCanvas: function () { return canvas; },
+      getPteroCanvas: function () { return pteroCanvas; },
+      pteroState: function () { return lastPteroState; },
       status: function () { return modelStatus; },
       isLoaded: function () { return modelLoaded; },
       hasContent: function () { return modelLoaded || !!spriteTex; },
       flags: function () { return flagTargets; },
       angles: function () { return { yaw: state.yaw, pitch: state.pitch, zoom: state.zoom }; },
-      heroes: heroes
+      heroes: heroes,
+      heroState: function () {
+        var e = heroes.explorer, m = heroes.mecha, b = heroes.combat;
+        return {
+          timeOfDay: currentTimeOfDay,
+          explorer: { key: e.key, pos: e.pos.slice(), waving: !!e.waving, paused: !!e.paused, routeU: e.routeU },
+          mecha:    { key: m.key, pos: m.pos.slice(), waving: !!m.waving, paused: !!m.paused, routeU: m.routeU },
+          combat:   { key: b.key, pos: b.pos.slice() },
+          distEM:   Math.hypot(e.pos[0] - m.pos[0], e.pos[2] - m.pos[2])
+        };
+      }
     };
     window.__castle3d = api;
     return api;
