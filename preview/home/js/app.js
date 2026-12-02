@@ -1347,12 +1347,12 @@ function prefetchCastle() {
   if (gate.active) return;
   const files = [
     ['../castle/', 'document'],
-    ['../castle/castle.js?v=20261202b', 'script'],
-    ['../castle/castle-3d.js?v=20261202b', 'script'],
-    ['../castle/time-of-day.js?v=20261202b', 'script'],
-    ['../castle/style.css?v=20261202b', 'style'],
-    ['../castle/time-of-day.css?v=20261202b', 'style'],
-    ['../castle/assets/models/castle-island.glb?v=20261202b', 'fetch'],
+    ['../castle/castle.js?v=20261202d', 'script'],
+    ['../castle/castle-3d.js?v=20261202d', 'script'],
+    ['../castle/time-of-day.js?v=20261202d', 'script'],
+    ['../castle/style.css?v=20261202d', 'style'],
+    ['../castle/time-of-day.css?v=20261202d', 'style'],
+    ['../castle/assets/models/castle-island.glb?v=20261202d', 'fetch'],
     ['../castle/assets/world.svg', 'image'],
     ['../castle/assets/arrive-front.jpg', 'image'],
     ['../castle/assets/arrive-front-phone.jpg', 'image'],
