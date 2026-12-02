@@ -181,7 +181,7 @@ body.parting .rift-meadow{opacity:1}
 #castle-still{position:fixed;inset:0;z-index:2;width:100%;height:100%;object-fit:cover;object-position:center center;opacity:0;pointer-events:none;
   transform:scale(var(--castle-scale,1));transform-origin:var(--door-x,50%) 46%}
 body.parting #castle-still{opacity:1}
-body.castle-live #castle-still,body.castle-live .rift-meadow{opacity:0;transition:opacity .4s ease}
+body.parting.castle-live #castle-still,body.parting.castle-live .rift-meadow{opacity:0;transition:opacity .4s ease}
 .rift-bloom{position:fixed;z-index:1;left:calc(var(--door-x,50%) - var(--door-w,0px) / 2);top:0;width:var(--door-w,0px);height:var(--door-b,72%);
   opacity:calc(var(--open,0) * .95);pointer-events:none;
   border-radius:46% 46% 38% 38% / 8% 8% 20% 20%;
@@ -193,7 +193,7 @@ body.castle-live #castle-still,body.castle-live .rift-meadow{opacity:0;transitio
   box-shadow:inset 0 0 28px rgb(255 236 200 / .55),0 0 36px rgb(216 168 91 / .28)}
 #castle-frame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;opacity:0;pointer-events:none;
   transform:scale(var(--castle-scale,1));transform-origin:var(--door-x,50%) 46%}
-body.castle-live #castle-frame{opacity:1;transition:opacity .4s ease}
+body.parting.castle-live #castle-frame{opacity:1;transition:opacity .4s ease}
 body.castle-view #castle-frame{opacity:1;pointer-events:auto;z-index:30;transform:none}
 body.castle-view #stream,
 body.castle-view .top,

@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  var MODEL_URL = 'assets/models/castle-island.glb';
+  var MODEL_URL = 'assets/models/castle-island.glb?v=20261202b';
   var HERO_YAW = -0.26;    // Slight 3/4 hero angle matching front render (shows double door + crown banner + waterfall)
   var HERO_PITCH = 0.23;   // Slightly elevated view showing island meadow & waterfall cleanly
   var MIN_PITCH = 0.06;
