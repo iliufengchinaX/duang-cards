@@ -451,6 +451,7 @@ function uploadTo(tex, source, trackSize) {
 }
 function uploadChild(source) { uploadTo(T.child, source, true); }
 function ensureMusic() {
+  if (!musicOn) return;
   if ($music.getAttribute('src')) return;
   $music.preload = 'auto';
   $music.src = './assets/icarus.m4a';
@@ -458,8 +459,11 @@ function ensureMusic() {
 }
 // Play has to be called in the same turn as a tap. armMusic used to run only after the
 // film could play, and its play() sat outside any gesture, so autoplay policy dropped it.
+// A tap that asked for music before the download gate opened; honoured when the gate opens.
+let musicPlayQueued = false;
 function playMusic() {
   if (!musicOn) return;
+  if (!musicDownloadAllowed()) { musicPlayQueued = true; return; }
   ensureMusic();
   const attempt = $music.play();
   if (attempt) attempt.catch(() => {});
@@ -489,20 +493,57 @@ function openingAtlasOrder() {
 function beginRest() {
   if (!restReady || photosStarted) return;
   photosStarted = true;
-  if (!photos.length) { body.classList.add('loaded'); return; }
-  ensureMusic();
+  if (!photos.length) { body.classList.add('loaded'); priorityAtlasSettled = true; maybeStartMusic(); return; }
   wantPhotos = true;
   beginPhotos();
+  maybeStartMusic();
+}
+// Phase 1: the music file is fetched only after body.ready and after the opening-view priority
+// atlas has finished, and never when the visitor has switched music off (hd-music === '0').
+function musicDownloadAllowed() {
+  return musicOn && priorityAtlasSettled && body.classList.contains('ready');
+}
+function maybeStartMusic() {
+  if (!musicDownloadAllowed()) return;
+  ensureMusic();
+  if (musicPlayQueued) {
+    musicPlayQueued = false;
+    const attempt = $music.play();
+    if (attempt) attempt.catch(() => {});
+  }
 }
 // First paint renders the golden rain immediately; then the priority atlas streams in right
 // away so opening-view photographs appear quickly while the rest fill in behind it.
+let photoAtlases = null, restAtlasesAsked = false, priorityAtlasSettled = false;
 function beginPhotos() {
   if (photoStream || !arrTex || !photos.length) return;
   if (!wantPhotos) return;
   photoStream = true;
   streamTextures(gl, arrTex, photos, atlases, progress => $loader.style.setProperty('--p', progress.toFixed(3)), openingAtlasOrder())
-    .then(() => body.classList.add('loaded'))
-    .catch(err => console.warn(err));
+    .then(handle => {
+      photoAtlases = handle || null;
+      body.classList.add('loaded');
+      priorityAtlasSettled = true;
+      maybeStartMusic();
+      maybeLoadRestAtlases();
+    })
+    .catch(err => {
+      console.warn(err);
+      priorityAtlasSettled = true;
+      maybeStartMusic();
+    });
+}
+// Remaining atlases: every 14×14 block of the stream interleaves all atlases, so any screenful
+// close enough to read photographs needs all of them. They start when the camera moves in from
+// the resting view (zoomT > 0.05, just before photographs begin to show at spacing ≈ 2 px) or
+// when a thread is pointed at (hover lifts that thread's photographs out of the curtain).
+const REST_ATLAS_ZOOM_T = 0.05;
+function maybeLoadRestAtlases() {
+  if (restAtlasesAsked || !photoAtlases) return;
+  const pointed = hover.line >= 0 || kbLine >= 0;
+  if (zoomT() <= REST_ATLAS_ZOOM_T && !pointed) return;
+  restAtlasesAsked = true;
+  photoAtlases.loadRest().catch(err => console.warn(err));
 }
 function startFilm() {
   $video.muted = true;
@@ -519,7 +560,7 @@ function setMusic(on) {
   saveMusicPref();
   paintMusic();
   if (on) playMusic();
-  else $music.pause();
+  else { musicPlayQueued = false; $music.pause(); }
   const frame = document.getElementById('castle-frame');
   if (frame?.contentWindow) frame.contentWindow.postMessage({ type: 'hd-music-state', on: musicOn }, location.origin);
 }
@@ -580,7 +621,7 @@ document.addEventListener('click', e => {
   e.preventDefault();
   if (body.classList.contains('castle-view')) return;
   if (a.hasAttribute('data-castle') && gl && !REDUCED) beginCastle();
-  else if (a.hasAttribute('data-castle')) revealCastle();
+  else if (a.hasAttribute('data-castle')) { loadCastleOnEnter(); revealCastle(); }
   else {
     body.classList.add('leaving');
     setTimeout(() => { location.href = a.href; }, REDUCED ? 0 : 520);
@@ -930,6 +971,7 @@ function step(dt, now, rawDt) {
   const zt = zoomT(), home = 1 - smooth(0, 0.14, zt);
   if (zt > 0.12) wantPhotos = true;
   beginPhotos();
+  maybeLoadRestAtlases();
   if (!(gate.active && gate.pin)) {
     cam.x = damp(cam.x, 0, 7 * home, dt); cam.y = damp(cam.y, HOME_Y, 7 * home, dt);
   }
@@ -1343,16 +1385,19 @@ function publishPortal() {
   };
   return portal;
 }
+let castlePrefetchStarted = false;
 function prefetchCastle() {
-  if (gate.active) return;
+  // Called once the visitor starts entering the castle (no longer on first load).
+  if (castlePrefetchStarted) return;
+  castlePrefetchStarted = true;
   const files = [
     ['../castle/', 'document'],
-    ['../castle/castle.js?v=20261202d', 'script'],
-    ['../castle/castle-3d.js?v=20261202d', 'script'],
-    ['../castle/time-of-day.js?v=20261202d', 'script'],
-    ['../castle/style.css?v=20261202d', 'style'],
-    ['../castle/time-of-day.css?v=20261202d', 'style'],
-    ['../castle/assets/models/castle-island.glb?v=20261202d', 'fetch'],
+    ['../castle/castle.js?v=20261204a', 'script'],
+    ['../castle/castle-3d.js?v=20261204a', 'script'],
+    ['../castle/time-of-day.js?v=20261204a', 'script'],
+    ['../castle/style.css?v=20261204a', 'style'],
+    ['../castle/time-of-day.css?v=20261204a', 'style'],
+    ['../castle/assets/models/castle-island.glb?v=20261204a', 'fetch'],
     ['../castle/assets/world.svg', 'image'],
     ['../castle/assets/arrive-front.jpg', 'image'],
     ['../castle/assets/arrive-front-phone.jpg', 'image'],
@@ -1443,7 +1488,8 @@ function liveCastleOk() {
   return layoutSize().w >= 800 && matchMedia('(hover: hover) and (pointer: fine)').matches;
 }
 function warmCastle() {
-  if (!liveCastleOk() || gate.active) return;
+  // Opens the hidden desktop castle iframe. Only from the enter-castle transition now.
+  if (!liveCastleOk()) return;
   const frame = castleFrame();
   if (!frame || frame.getAttribute('src')) return;
   const u = new URL('../castle/', document.baseURI);
@@ -1586,8 +1632,17 @@ addEventListener('popstate', () => {
     hideCastleView();
   }
 });
+// Phase 1: the castle page, its scripts and the 5 MB GLB are fetched only once the visitor
+// starts entering the castle. Desktop opens the hidden iframe (armCastleView does the same a
+// moment later and finds the src already set); phones/tablets only prefetch, so the phone
+// transition keeps its still image and the iframe is still created later by revealCastle.
+function loadCastleOnEnter() {
+  if (liveCastleOk()) warmCastle();
+  else prefetchCastle();
+}
 function beginCastle() {
   if (gate.active || body.classList.contains('castle-view')) return;
+  loadCastleOnEnter();
   const now = performance.now();
   gate.active = true;
   gate.t0 = now;
@@ -1741,12 +1796,8 @@ async function boot() {
   beginRest();
   window.__undertow = { cam, stories, fib, photos, streamLayer, get hover() { return hover; }, get handLine() { return handLine; }, pickLine, chapterAt, project, unproject, openStory, zoomBy, enter, LS_MIN, LS_MAX, clampCamToCurtain, get cw() { return CW; }, get slot() { return SLOT; }, get spacing() { return SPACING; } };
   window.__gate = gate;
+  // No idle castle warm-up on first load any more (Phase 1). ?play / ?shot still enter directly.
   if (QS.has('play') || SHOTS[QS.get('shot')] != null) beginCastle();
-  else {
-    const warm = () => { prefetchCastle(); warmCastle(); };
-    if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 2000 });
-    else setTimeout(warm, 1400);
-  }
 }
 boot().catch(err => {
   console.error(err);
