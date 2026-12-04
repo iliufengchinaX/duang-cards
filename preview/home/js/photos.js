@@ -62,7 +62,8 @@ function mip(gl, tex) {
 }
 
 // Priority atlas downloads alone at high priority so first visible photos appear as soon as
-// it decodes; remaining atlases stream in the background at low priority once the first arrives.
+// it decodes. Remaining atlases are lazy: streamTextures resolves after the priority atlas and
+// returns { loadRest }, which the caller invokes when the camera moves in toward the photographs.
 export async function streamTextures(gl, tex, photos, atlases, onProgress, preferredOrder = null) {
   const groups = new Map();
   photos.forEach((p, i) => {
@@ -97,7 +98,7 @@ export async function streamTextures(gl, tex, photos, atlases, onProgress, prefe
 
   if (!order.length) {
     report();
-    return;
+    return { priority: null, restCount: 0, loadRest: () => Promise.resolve() };
   }
 
   // Fetch the opening-view priority atlas first without competing for bandwidth.
@@ -112,14 +113,12 @@ export async function streamTextures(gl, tex, photos, atlases, onProgress, prefe
     }
   };
 
-  for (let n = 0; n < order.length; n++) {
+  async function loadAtlas(n) {
     const id = order[n];
     const mark = done;
     let decoded = null;
     try {
       const blob = await blobs[n];
-      // Once the priority atlas bytes are in hand, begin streaming remaining atlases in background.
-      if (n === 0) startRestFetches();
       decoded = await decodeBlob(blob);
       for (const i of groups.get(id)) {
         const img = await layerOf(decoded.image, photos[i].frame);
@@ -128,7 +127,6 @@ export async function streamTextures(gl, tex, photos, atlases, onProgress, prefe
         await note();
       }
     } catch (err) {
-      if (n === 0) startRestFetches();
       console.warn(err);
       done += groups.get(id).length - (done - mark);
       report();
@@ -139,5 +137,21 @@ export async function streamTextures(gl, tex, photos, atlases, onProgress, prefe
     mip(gl, tex); sinceMip = 0;
     await new Promise(resolve => setTimeout(resolve, 0));
   }
-  mip(gl, tex);
+
+  // Phase 1: only the opening-view priority atlas loads now. The remaining atlases are not
+  // requested until the caller asks for them (the camera moves in toward the photographs,
+  // or a thread is pointed at), so they no longer compete with the first screen.
+  await loadAtlas(0);
+  let restPromise = null;
+  const loadRest = () => {
+    if (!restPromise) {
+      restPromise = (async () => {
+        startRestFetches();
+        for (let n = 1; n < order.length; n++) await loadAtlas(n);
+        mip(gl, tex);
+      })();
+    }
+    return restPromise;
+  };
+  return { priority: order[0], restCount: Math.max(0, order.length - 1), loadRest };
 }

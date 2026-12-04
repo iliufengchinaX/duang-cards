@@ -1,4 +1,4 @@
-import { LAYER } from './photos.js';
+import { LAYER } from './photos.js?v=20261204a';
 export const IDLE = 3;
 export const TOUCHES = 8;
 export const DROPS = 64;
