@@ -15,7 +15,7 @@ import { StoryView } from './story.js';
 import { clamp, smooth, damp, mulberry } from './math.js';
 import { createGLHelpers } from './gl.js';
 import { loadCatalog } from './catalog.js';
-import { createPhotoArray, streamTextures } from './photos.js';
+import { createPhotoArray, streamTextures } from './photos.js?v=20261204a';
 import { buildStories, NF, STREAM_TH, streamLayer } from './stories.js';
 import { IDLE, TOUCHES, DROPS, FIBRE_VS, FIBRE_FS, FLOOR_VS, FLOOR_FS, CHILD_VS, CHILD_FS, POST_VS, DOWN_FS, UP_FS, BLUR_FS, COMPOSITE_FS } from './shaders.js';
 
